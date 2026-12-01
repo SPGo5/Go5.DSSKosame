@@ -1,0 +1,846 @@
+<!--
+  ════════════════════════════════════════════════════════════
+  KOSAME DSS — SPGo PORTAL (sibling of GYO) — DESIGN SYSTEM RULES FOR CLAUDE
+  ════════════════════════════════════════════════════════════
+  This portal is part of the SPGo design system.
+  All shared design tokens (colours, fonts, button styles,
+  card types, header, footer) are defined in:
+    https://spgo5.github.io/Go5.SHARED/spgo-core.css
+    https://spgo5.github.io/Go5.SHARED/spgo-core.js
+
+  RULES:
+  1. NEVER redefine .card-hub, .card-portal, .card-ext,
+     .card-tool, .card-screen, or .card-alias locally.
+     Edit spgo-core.css instead.
+  2. NEVER redefine .portal-footer, .footer-credit,
+     or .footer-copy locally. Footer is shared.
+  3. NEVER redefine .inner-header locally.
+  4. To change any button colour, font, or style globally,
+     edit the CSS variable in spgo-core.css :root block.
+  5. Portal-specific CSS is allowed in the local <style>
+     block only if it does not override any shared token or class.
+  6. NEVER redeclare spgo-core.js globals with let/const/var.
+     Assign only. Redeclaring causes SyntaxError, crashes login.
+  7. NEVER call updateProfileCorner() inside a portal's
+     setHomeState() override. spgo-core.js calls it after
+     setHomeState() returns. Duplicate calls cause profile
+     pic to flash then disappear.
+
+  KOSAME-SPECIFIC NOTES:
+  - Backend action: action=stars&y=YYYY&m=M&d=D (Stars.gs). Replies
+    { y,m,d,lunarDay,lunarMonth,stars:[{text,col}] } or { error: 'no_year' | 'no_date' | 'bad_date' }.
+    "col" is the sheet column letter (D..W) of each result.
+  - Text colour per column: KS_COLORS in the script (E, F, G, H, I). Other columns use KS_COLOR_DEFAULT.
+  - Splash background: postimg image, set in CSS (#kosame-splash-bg), panned slowly by the ksPan animation.
+  - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
+  - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
+  ════════════════════════════════════════════════════════════
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kosame DSS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=Aleo:wght@300;400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <meta property="og:title" content="Kosame DSS · Auxiliary Stars">
+  <meta property="og:description" content="Kosame DSS · SPGo">
+  <link rel="preload" as="image" href="https://i.postimg.cc/D0JT7kh9/4802-ajisai.webp">
+  <meta property="og:image" content="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
+
+  <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
+<style>
+
+/* ── Kosame Portal-specific CSS only ── */
+
+:root { --ks-glow: 204,255,0; }  /* logo glow colour (r,g,b) — change here to retint */
+
+/* Touch feedback */
+button:active, [onclick]:active {
+  opacity: 0.75 !important;
+  transform: scale(0.96) !important;
+  transition: opacity 0.08s, transform 0.08s !important;
+}
+
+#logout-popup button.btn-blue {
+  border-color: rgba(0,191,255,0.4);
+  color: rgba(0,191,255,0.85);
+}
+
+.ks-logo-glow {
+  filter: drop-shadow(0 0 6px rgba(var(--ks-glow),0.9)) drop-shadow(0 0 22px rgba(var(--ks-glow),0.5)) drop-shadow(0 0 50px rgba(var(--ks-glow),0.2));
+}
+
+/* ── Login screen ── */
+#screen-kosame-login {
+  background: linear-gradient(180deg, #000073 0%, #00004a 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+/* ── Lookup screen ── */
+#screen-kosame-lookup { padding-top: 40px; }
+.ks-title {
+  font-family: 'Aleo', serif;
+  font-size: 28px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #f5f0e8;
+  text-shadow: 0 0 4px rgba(255,245,80,0.95), 0 0 22px rgba(255,248,140,0.45), 0 0 80px rgba(255,253,210,0.08);
+  margin: 14px 0 28px;
+}
+/* ── Splash: image fills the screen height and pans slowly left → right ── */
+#kosame-splash-bg {
+  background-image: url('https://i.postimg.cc/D0JT7kh9/4802-ajisai.webp');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 100% 50%;
+  animation: ksPan 60s ease-in-out infinite alternate;
+}
+@keyframes ksPan {
+  from { background-position: 100% 50%; }
+  to   { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #kosame-splash-bg { animation: none; background-position: 50% 50%; }
+}
+.ks-picker-label {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  display: block;
+  margin-bottom: 8px;
+}
+.ks-picker-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 22px;
+}
+.ks-picker-row select {
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(0,191,255,0.3);
+  background: rgba(0,0,0,0.35);
+  color: #ffffff;
+  font-family: 'Crimson Pro', serif;
+  font-size: 18px;
+  padding: 12px 8px;
+  outline: none;
+}
+.ks-picker-row select option { background: #000073; color: #ffffff; }
+#ks-sel-day   { flex: 2; }
+#ks-sel-month { flex: 4; }
+#ks-sel-year  { flex: 3; }
+
+.ks-btn {
+  font-family: 'IM Fell English', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #000073;
+  background: #fffde0;
+  border: 1.5px solid #fff9a0;
+  border-radius: 8px;
+  padding: 14px 0;
+  width: 66%;
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(255,245,80,0.95), 0 0 22px rgba(255,248,140,0.45);
+  transition: background 0.15s, transform 0.1s;
+}
+.ks-btn:hover { background: #fffaaa; }
+.ks-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.ks-status {
+  margin-top: 12px;
+  font-size: 16px;
+  font-style: italic;
+  color: #a09888;
+  min-height: 22px;
+  text-align: center;
+}
+
+/* ── Result screen ── */
+#ks-result-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url('https://i.postimg.cc/D0JT7kh9/4802-ajisai.webp');
+  background-size: cover;
+  background-position: center;
+  background-color: #00004a;
+}
+#ks-result-bg-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0,0,40,0.78);
+}
+.ks-result-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 0 24px;
+}
+.ks-res-date {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: #f5f0e8;
+  text-shadow: 0 0 8px rgba(255,245,80,0.6);
+  margin-bottom: 8px;
+}
+.ks-res-lunar {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: #c8a96e;
+  margin-bottom: 18px;
+}
+/* Light panel so that black / orange / red text stays readable */
+.ks-res-panel {
+  width: 100%;
+  background: #fffdf2;
+  border: 1.5px solid #fff9a0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-align: left;
+  box-sizing: border-box;
+  box-shadow: 0 0 4px rgba(255,245,80,0.95), 0 0 22px rgba(255,248,140,0.35);
+}
+.ks-res-count {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #000073;
+  margin-bottom: 8px;
+  min-height: 20px;
+}
+.ks-searching { animation: ksPulse 1.1s ease-in-out infinite alternate; }
+@keyframes ksPulse { from { opacity: 0.4; } to { opacity: 1; } }
+
+#ks-star-list { list-style: none; margin: 0; padding: 0; }
+/* Text colour of each item is set from JS (KS_COLORS, by sheet column) */
+.ks-star {
+  font-family: 'Crimson Pro', serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #000073;
+  padding: 9px 4px 9px 30px;
+  border-bottom: 1px solid rgba(0,0,115,0.12);
+  position: relative;
+  border-radius: 6px;
+}
+.ks-star:last-child { border-bottom: none; }
+.ks-star::before {
+  content: '✦';
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  font-size: 16px;
+  color: currentColor;
+}
+.ks-star.ks-new { animation: ksStarIn 1s ease-out both; }
+@keyframes ksStarIn {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.97); background: rgba(255,245,80,0); }
+  40%  { opacity: 1; transform: translateY(0) scale(1.02); background: rgba(255,245,80,0.55); }
+  100% { opacity: 1; transform: translateY(0) scale(1); background: rgba(255,245,80,0); }
+}
+.ks-none {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: #000073;
+  text-align: center;
+  padding: 10px 0;
+}
+.ks-skip {
+  margin-top: 14px;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.7);
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  padding: 9px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Loading states */
+.sp-loading { font-family: 'IM Fell English', serif !important; }
+
+/* ── Popup (not available / errors) ── */
+#ks-popup-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+</style>
+</head>
+<body>
+
+<!-- Profile pic corner -->
+<div id="profile-corner" onclick="toggleLogoutPopup()">
+  <img id="profile-corner-img" src="" alt="">
+  <div id="profile-corner-code"></div>
+</div>
+<div id="logout-popup">
+  <button class="btn-blue" onclick="showProfilePicUploader()">👤 Change profile pic</button>
+  <button class="btn-blue" onclick="useDefaultProfilePic()">👤 Use default profile pic</button>
+  <button onclick="doLogout()">⟵ Log out</button>
+</div>
+
+<!-- Profile Pic Uploader Modal -->
+<div id="profile-pic-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,40,0.92); flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+  <div style="background:#000073; border:1px solid rgba(0,191,255,0.3); border-radius:16px; padding:24px; width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:16px;">
+    <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky,#00BFFF); letter-spacing:0.12em;">Change Profile Pic</div>
+    <div style="font-family:'Crimson Pro',serif; font-size:12px; font-style:italic; color:rgba(255,100,100,0.8); text-align:center;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
+    <div id="ppu-step1" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
+      <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:#00BFFF;">
+        📁 Pick a photo
+        <input type="file" accept="image/*" id="ppu-file-input" style="display:none;" onchange="ppuFileChosen(this)">
+      </label>
+    </div>
+    <div id="ppu-step2" style="display:none; width:100%; flex-direction:column; align-items:center; gap:12px;">
+      <div style="font-family:'Crimson Pro',serif; font-size:12px; color:rgba(255,255,255,0.6); text-align:center;">Drag to reposition · Pinch or scroll to zoom</div>
+      <div style="font-family:'Crimson Pro',serif; font-size:11px; color:rgba(204,255,0,0.6); text-align:center; font-style:italic; margin-top:-6px;">Tap the circle to pick a different photo</div>
+      <div id="ppu-crop-wrap" style="position:relative; width:260px; height:260px; border-radius:50%; overflow:hidden; border:3px solid rgba(204,255,0,0.8); cursor:grab; touch-action:none; flex-shrink:0;" ondblclick="document.getElementById('ppu-file-input').click()">
+        <img id="ppu-img" style="position:absolute; transform-origin:top left;" draggable="false">
+      </div>
+      <div style="display:flex; gap:10px; width:100%;">
+        <button onclick="ppuZoom(-0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">−</button>
+        <button onclick="ppuZoom(0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">+</button>
+      </div>
+      <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
+      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
+    </div>
+    <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     LOGIN SCREEN
+     ═══════════════════════════════════════════════ -->
+<div id="screen-kosame-login" class="screen active" data-screen-name="Login">
+  <img class="ks-logo-glow" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS"
+    style="width:120px;height:auto;object-fit:contain;margin-bottom:20px;">
+  <div style="font-family:'Aleo',serif;font-size:26px;color:#f5f0e8;text-shadow:0 0 8px rgba(255,245,80,0.8);margin-bottom:40px;">Kosame DSS</div>
+  <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
+  </div>
+  <div id="login-error-kosame" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div style="font-family:'Crimson Pro',serif;font-size:11px;font-style:italic;color:rgba(255,255,255,0.3);margin-top:48px;">Kosame DSS · SPGo</div>
+  <div class="version-stamp"></div>
+</div>
+
+<!-- VERIFYING SCREEN -->
+<div id="screen-kosame-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
+  <img src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" class="sp-loading-img" style="width:80px;height:auto;object-fit:contain;">
+  <div class="sp-loading">Loading…</div>
+  <div class="version-stamp"></div>
+</div>
+
+<!-- SPLASH SCREEN -->
+<div id="screen-kosame-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Kosame DSS">
+  <div id="kosame-splash-bg" style="position:absolute; inset:0; background-color:#00004a; z-index:0;"></div>
+  <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="kosameEnter()">
+    <div style="font-family:'Aleo',serif; font-size:44px; color:#f5f0e8; text-shadow: 0 0 8px rgba(255,245,80,0.9), 0 0 30px rgba(255,243,100,0.6); margin-bottom:20px;">Kosame DSS</div>
+    <img class="ks-logo-glow" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" style="max-height:200px; width:auto; margin-bottom:30px;">
+    <div style="font-family:'IM Fell English',serif; font-size:18px; font-style:italic; color:rgba(255,245,220,0.8); margin-bottom:40px;">Tap anywhere to enter</div>
+    <div style="position:absolute; bottom:28px; text-align:center;">
+      <div style="font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.35);">VISITS</div>
+      <div id="kosame-visit-count" style="font-size:22px; color:rgba(255,255,255,0.6);">—</div>
+    </div>
+    <div class="version-stamp version-stamp--abs"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     LOOKUP SCREEN
+     ═══════════════════════════════════════════════ -->
+<div id="screen-kosame-lookup" class="screen" data-screen-name="Look Up">
+  <img class="ks-logo-glow" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" style="max-height:150px; width:auto; margin-bottom:6px;">
+  <div class="ks-title">Kosame DSS</div>
+
+  <div style="width:100%; max-width:420px; margin-bottom:6px;">
+    <label class="ks-picker-label">Choose a date:</label>
+  </div>
+  <div class="ks-picker-row">
+    <select id="ks-sel-day" aria-label="Day" onchange="ksClearStatus()"></select>
+    <select id="ks-sel-month" aria-label="Month" onchange="ksFillDays(); ksClearStatus()"></select>
+    <select id="ks-sel-year" aria-label="Year" onchange="ksFillDays(); ksClearStatus()"></select>
+  </div>
+
+  <button class="ks-btn" id="ks-btn" onclick="ksLookup()">Look Up</button>
+  <div class="ks-status" id="ks-status"></div>
+
+  <div class="portal-footer">
+    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
+    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+    <div class="version-stamp"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     RESULT SCREEN
+     ═══════════════════════════════════════════════ -->
+<div id="screen-kosame-result" class="screen" data-screen-name="Kosame DSS Look Up">
+  <div id="ks-result-bg"></div>
+  <div id="ks-result-bg-dim"></div>
+
+  <div class="inner-header" style="max-width:420px; width:100%; position:relative; z-index:1;">
+    <button class="back-btn" onclick="ksBack()">‹<span class="back-btn-label"></span></button>
+    <span class="inner-title">Kosame DSS</span>
+  </div>
+
+  <div class="ks-result-wrap">
+    <div class="ks-res-date" id="ks-res-date"></div>
+    <div class="ks-res-lunar" id="ks-res-lunar"></div>
+    <div class="ks-res-panel">
+      <div class="ks-res-count" id="ks-res-count"></div>
+      <ul id="ks-star-list"></ul>
+    </div>
+    <button class="ks-skip" id="ks-skip" onclick="ksFinish()">Skip ›</button>
+  </div>
+
+  <div class="portal-footer" style="position:relative; z-index:1;">
+    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
+    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+    <div class="version-stamp"></div>
+  </div>
+</div>
+
+<!-- Popup (not available / errors) -->
+<div id="ks-popup" onclick="if(event.target===this)ksClosePopup()" style="display:none; position:fixed; inset:0; z-index:99998; background:rgba(0,0,30,0.82); align-items:center; justify-content:center; padding:24px;">
+  <div style="position:relative; background:#0a0030; border:1px solid rgba(255,100,100,0.45); border-radius:18px; padding:28px 22px; width:100%; max-width:380px; text-align:center; box-shadow:0 0 40px rgba(255,80,80,0.25);">
+    <button id="ks-popup-close" type="button" aria-label="Close" onclick="ksClosePopup()">✕</button>
+    <div style="font-size:32px; margin-bottom:12px;" id="ks-popup-icon">⏳</div>
+    <div style="font-family:'Cinzel',serif; font-size:14px; color:#ff8a80; letter-spacing:0.08em; margin-bottom:10px;" id="ks-popup-title"></div>
+    <div style="font-family:'Crimson Pro',serif; font-size:15px; font-style:italic; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.6;" id="ks-popup-desc"></div>
+    <button onclick="ksClosePopup()" style="width:100%; padding:14px; background:rgba(0,191,255,0.15); border:1px solid rgba(0,191,255,0.4); color:#00BFFF; font-family:'Cinzel',serif; font-size:13px; letter-spacing:0.1em; border-radius:10px; cursor:pointer;">OK</button>
+  </div>
+</div>
+
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
+<script>
+// ================================================================
+// Kosame DSS — Auxiliary Stars lookup (sibling of GYO)
+// ================================================================
+
+// Splash and result background images are set in the CSS (#kosame-splash-bg, #ks-result-bg).
+
+// ── Screen navigation (same pattern as GYO) ──
+function renderScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(screenId);
+  if (el) { el.style.display = 'flex'; el.classList.add('active'); window.scrollTo(0, 0); }
+
+  if (el) {
+    el.querySelectorAll('.back-btn').forEach(btn => {
+      const label = btn.querySelector('.back-btn-label');
+      if (!label) return;
+      const onclickAttr = btn.getAttribute('onclick') || '';
+      const match = onclickAttr.match(/goTo\(['"]([^'"]+)['"]\)/);
+      if (match) {
+        const destEl = document.getElementById(match[1]);
+        label.textContent = destEl ? (destEl.dataset.screenName || '') : '';
+      }
+    });
+  }
+  if (screenId === 'screen-kosame-result') {
+    const lbl = document.querySelector('#screen-kosame-result .back-btn-label');
+    if (lbl) lbl.textContent = 'Look Up';
+  }
+}
+
+function goTo(screenId, _fromPopState) {
+  renderScreen(screenId);
+  if (!_fromPopState) {
+    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); }
+    catch(e) {}
+  }
+}
+
+window.addEventListener('popstate', function(e) {
+  const screenId = (e.state && e.state.spgoScreen) || 'screen-kosame-lookup';
+  if (screenId !== 'screen-kosame-result') ksClearTimers();
+  goTo(screenId, true);
+});
+
+try { history.replaceState({ spgoScreen: 'screen-kosame-lookup' }, '', location.pathname + location.hash); } catch(e) {}
+
+// ── JSONP helper ──
+function gasJsonp(params, onSuccess, onError, timeoutMs) {
+  const cbName = 'gasCB_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+  const script = document.createElement('script');
+  const timer = setTimeout(() => { cleanup(); if (onError) onError('Timeout'); }, timeoutMs || 15000);
+  function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+  window[cbName] = function(data) { cleanup(); onSuccess(data); };
+  script.onerror = function() { cleanup(); if (onError) onError('Script load failed'); };
+  document.head.appendChild(script);
+  script.src = GAS_URL + '?' + params + '&callback=' + cbName;
+}
+
+// ── Login ──
+function showLoginError(msg) {
+  const el = document.getElementById('login-error-kosame');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+  goTo('screen-kosame-login');
+}
+function showVerifying() { goTo('screen-kosame-verify'); }
+
+// The Google OAuth redirect address is THIS page's address.
+// It must be listed under "Authorized redirect URIs" in Google Cloud Console.
+function kosameRedirectUri() {
+  let p = window.location.pathname;
+  if (p.charAt(p.length - 1) === '/') p += 'index.html';
+  return window.location.origin + p;
+}
+
+function startGoogleLogin() {
+  const el = document.getElementById('login-error-kosame');
+  if (el) el.style.display = 'none';
+  const params = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: kosameRedirectUri(),
+    response_type: 'token',
+    scope: 'email profile',
+    prompt: 'select_account'
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
+}
+
+async function validateWithToken(token) {
+  showVerifying();
+  try {
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!resp.ok) { showLoginError('Google userinfo failed: ' + resp.status); return; }
+    const info = await resp.json();
+    const email = info.email;
+    if (!email) { showLoginError('Could not get your email. Please try again.'); return; }
+
+    gasJsonp('action=validateEmail&email=' + encodeURIComponent(email), function(data) {
+      if (data.valid) {
+        currentUser = data.idCode || email;
+        currentUserName = data.name || data.idCode || email;
+        currentFsSubscriber = data.fsSubscriber === true;
+        currentHasPortal = data.hasPortal === true;
+        currentHasBara = data.hasBara === true;
+        currentTier = data.tier || 0;
+        isGuest = false;
+        try {
+          localStorage.setItem('go_saved_user', JSON.stringify({
+            user: currentUser, name: currentUserName,
+            fs: currentFsSubscriber, portal: currentHasPortal,
+            hasBara: currentHasBara, tier: currentTier,
+            email: email, savedAt: Date.now()
+          }));
+        } catch(e) {}
+        setHomeState();
+        updateProfileCorner();
+      } else {
+        showLoginError('Your account (' + email + ') is not registered.');
+      }
+    }, function(err) {
+      showLoginError('Backend (Apps Script) connection failed: ' + err);
+    });
+  } catch(e) {
+    showLoginError('Google userinfo request threw: ' + e.message);
+  }
+}
+
+function checkOAuthReturn() {
+  const hash = window.location.hash;
+  if (hash && hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    const token = params.get('access_token');
+    if (token) {
+      history.replaceState({}, '', window.location.pathname);
+      validateWithToken(token);
+      return;
+    }
+  }
+  try {
+    const saved = localStorage.getItem('go_saved_user');
+    if (saved) {
+      const s = JSON.parse(saved);
+      const age = Date.now() - (s.savedAt || 0);
+      if (age < 30 * 24 * 3600 * 1000 && s.user && s.email) {
+        currentUser = s.user;
+        currentUserName = s.name || s.user;
+        currentFsSubscriber = !!s.fs;
+        currentHasPortal = !!s.portal;
+        currentHasBara = !!s.hasBara;
+        currentTier = s.tier || 0;
+        isGuest = false;
+        setHomeState();
+        updateProfileCorner();
+        return;
+      } else {
+        localStorage.removeItem('go_saved_user');
+      }
+    }
+  } catch(e) {}
+  goTo('screen-kosame-login');
+}
+
+// ── Home state: splash first ──
+function setHomeState() { goTo('screen-kosame-splash'); }
+
+// ── Logout ──
+function toggleLogoutPopup() {
+  const popup = document.getElementById('logout-popup');
+  if (!popup) return;
+  popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+}
+function doLogout() {
+  try { localStorage.removeItem('go_saved_user'); } catch(e) {}
+  const popup = document.getElementById('logout-popup');
+  if (popup) popup.style.display = 'none';
+  currentUser = null; currentUserName = 'Guest';
+  currentFsSubscriber = false; currentHasPortal = false;
+  currentHasBara = false; currentTier = 0; isGuest = false;
+  updateProfileCorner();
+  goTo('screen-kosame-login');
+}
+
+// Hooks that the shared core may call
+function applyTierGating() {}
+function applyFsSubscriberGating() {}
+function guestLogin() {}
+function showIdInput() {}
+function loginWithId() {}
+function handleGoogleLogin() {}
+function initGoogleAuth() {}
+function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'; }
+
+function kosameEnter() { goTo('screen-kosame-lookup'); }
+
+// ================================================================
+// DATE PICKER
+// ================================================================
+const KS_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const KS_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function ksInitPicker() {
+  const now = new Date();
+  const yEl = document.getElementById('ks-sel-year');
+  const mEl = document.getElementById('ks-sel-month');
+  if (!yEl || !mEl) return;
+  let html = '';
+  for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 8; y++) {
+    html += '<option value="' + y + '">' + y + '</option>';
+  }
+  yEl.innerHTML = html;
+  yEl.value = String(now.getFullYear());
+  mEl.innerHTML = KS_MONTHS.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
+  mEl.value = String(now.getMonth() + 1);
+  ksFillDays(now.getDate());
+}
+
+function ksFillDays(preferredDay) {
+  const dEl = document.getElementById('ks-sel-day');
+  const y = parseInt(document.getElementById('ks-sel-year').value, 10);
+  const m = parseInt(document.getElementById('ks-sel-month').value, 10);
+  const keep = preferredDay || parseInt(dEl.value, 10) || 1;
+  const n = new Date(y, m, 0).getDate();
+  let html = '';
+  for (let d = 1; d <= n; d++) html += '<option value="' + d + '">' + d + '</option>';
+  dEl.innerHTML = html;
+  dEl.value = String(Math.min(keep, n));
+}
+
+function ksClearStatus() { const s = document.getElementById('ks-status'); if (s) s.textContent = ''; }
+
+// ── Popup ──
+function ksShowPopup(icon, title, desc) {
+  document.getElementById('ks-popup-icon').textContent = icon;
+  document.getElementById('ks-popup-title').textContent = title;
+  document.getElementById('ks-popup-desc').textContent = desc;
+  document.getElementById('ks-popup').style.display = 'flex';
+}
+function ksClosePopup() { document.getElementById('ks-popup').style.display = 'none'; }
+
+// ================================================================
+// LOOKUP
+// ================================================================
+let ksBusy = false;
+
+function ksLookup() {
+  if (ksBusy) return;
+  const y = parseInt(document.getElementById('ks-sel-year').value, 10);
+  const m = parseInt(document.getElementById('ks-sel-month').value, 10);
+  const d = parseInt(document.getElementById('ks-sel-day').value, 10);
+  const btn = document.getElementById('ks-btn');
+  const st  = document.getElementById('ks-status');
+  ksBusy = true;
+  btn.disabled = true; btn.textContent = 'Searching…';
+  if (st) st.textContent = 'Consulting the stars…';
+
+  function done() { ksBusy = false; btn.disabled = false; btn.textContent = 'Look Up'; if (st) st.textContent = ''; }
+
+  gasJsonp('action=stars&y=' + y + '&m=' + m + '&d=' + d, function (data) {
+    done();
+    if (data && data.error === 'no_year') {
+      ksShowPopup('⏳', 'Not available yet', 'The data for ' + (data.year || y) + ' is not available yet. Please check back later.');
+    } else if (data && data.error === 'no_date') {
+      ksShowPopup('📅', 'Date not found', 'No data was found for this date in ' + y + '.');
+    } else if (data && data.error === 'bad_date') {
+      ksShowPopup('📅', 'Invalid date', 'Please choose a valid date.');
+    } else if (data && data.error) {
+      ksShowPopup('⚠️', 'Something went wrong', 'The server replied: ' + data.error + ' (the backend may need to be redeployed).');
+    } else if (!data || !Array.isArray(data.stars)) {
+      ksShowPopup('⚠️', 'Something went wrong', 'The server gave an unexpected answer. Please try again.');
+    } else {
+      ksShowResult(data);
+    }
+  }, function (err) {
+    done();
+    ksShowPopup('⚠️', 'Connection problem', 'The server could not be reached (' + err + '). Please try again.');
+  }, 25000);
+}
+
+// ================================================================
+// RESULT — stars appear one per second, then the page stays static
+// ================================================================
+let ksTimers = [];
+let ksStarsPending = [];
+let ksStarsShown = 0;
+
+function ksClearTimers() { ksTimers.forEach(clearTimeout); ksTimers = []; }
+
+// Text colour by sheet column (the backend sends each item's column letter as item.col)
+const KS_COLORS = { E: '#ff5f15', F: '#000000', G: '#ff0000', H: '#ff0000', I: '#ff6161' };
+const KS_COLOR_DEFAULT = '#000073';
+
+function ksAddStar(item, animate) {
+  const ul = document.getElementById('ks-star-list');
+  const li = document.createElement('li');
+  li.className = 'ks-star' + (animate ? ' ks-new' : '');
+  li.textContent = item.text;
+  li.style.color = KS_COLORS[item.col] || KS_COLOR_DEFAULT;
+  ul.appendChild(li);
+}
+
+function ksSetCount(final) {
+  const el = document.getElementById('ks-res-count');
+  const n = ksStarsPending.length;
+  if (!el) return;
+  el.classList.toggle('ks-searching', !final);
+  if (final) el.textContent = n + (n === 1 ? ' star' : ' stars');
+  else el.textContent = 'Searching the heavens… ' + ksStarsShown + ' / ' + n;
+}
+
+function ksFinish() {
+  ksClearTimers();
+  const ul = document.getElementById('ks-star-list');
+  ul.innerHTML = '';
+  ksStarsPending.forEach(s => ksAddStar(s, false));
+  ksStarsShown = ksStarsPending.length;
+  ksSetCount(true);
+  const skip = document.getElementById('ks-skip'); if (skip) skip.style.display = 'none';
+}
+
+function ksShowResult(data) {
+  ksClearTimers();
+  ksStarsPending = data.stars.map(function (x) { return (typeof x === 'string') ? { text: x, col: '' } : x; });
+  ksStarsShown = 0;
+
+  const dt = new Date(data.y, data.m - 1, data.d);
+  document.getElementById('ks-res-date').textContent =
+    KS_WEEKDAYS[dt.getDay()] + ', ' + data.d + ' ' + KS_MONTHS[data.m - 1] + ' ' + data.y;
+  const lm = data.lunarMonth || '—', ld = data.lunarDay || '—';
+  document.getElementById('ks-res-lunar').textContent = 'Lunar: Month ' + lm + ' · Day ' + ld;
+  document.getElementById('ks-star-list').innerHTML = '';
+  const skip = document.getElementById('ks-skip'); if (skip) skip.style.display = 'none';
+
+  goTo('screen-kosame-result');
+
+  if (!ksStarsPending.length) {
+    const cnt = document.getElementById('ks-res-count');
+    cnt.classList.remove('ks-searching');
+    cnt.textContent = '';
+    document.getElementById('ks-star-list').innerHTML = '<li class="ks-none">No stars for this date.</li>';
+    return;
+  }
+
+  if (skip) skip.style.display = 'inline-block';
+  ksSetCount(false);
+  ksStarsPending.forEach(function (s, i) {
+    ksTimers.push(setTimeout(function () {
+      ksAddStar(s, true);
+      ksStarsShown = i + 1;
+      ksSetCount(false);
+      if (i === ksStarsPending.length - 1) {
+        ksTimers.push(setTimeout(function () {
+          ksSetCount(true);
+          if (skip) skip.style.display = 'none';
+        }, 1000));
+      }
+    }, (i + 1) * 1000));
+  });
+}
+
+function ksBack() { ksClearTimers(); goTo('screen-kosame-lookup'); }
+
+// ── Init ──
+document.addEventListener('click', function(e) {
+  const popup = document.getElementById('logout-popup');
+  const corner = document.getElementById('profile-corner');
+  if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) {
+    popup.style.display = 'none';
+  }
+});
+
+function ksStart() {
+  ksInitPicker();
+  checkOAuthReturn();
+  gasJsonp('action=ping&stat=visits_kosame', function(data) {
+    const el = document.getElementById('kosame-visit-count');
+    if (el && data.count !== undefined) el.textContent = data.count.toLocaleString();
+  }, function() {});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', ksStart);
+} else {
+  ksStart();
+}
+</script>
+</body>
+</html>
