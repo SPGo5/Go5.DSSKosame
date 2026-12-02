@@ -1,5 +1,7 @@
 # Kosame DSS dog images. One line per dog:  name=direct image link
-# chill = shown when any of columns E-I has a result (dangerous day)
-# work  = shown when columns E-I are all empty (relatively safe day)
+# chill = shown when it is a dangerous day (12DO is 閉, or any of the first 5 star columns K-O has a value)
+# work  = shown on a relatively safe day
+# sorry = shown when someone who is not Tier 1 presses the DG's comment button
 chill=https://i.postimg.cc/fL07qX8P/Shinu-chill.png
 work=https://i.postimg.cc/MTj03R9r/Shinu-work.png
+sorry=https://i.postimg.cc/59K6qJkw/sorry-dog-with-sorry.png
