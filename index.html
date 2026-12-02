@@ -50,6 +50,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#00004a">
+  <link rel="manifest" href="manifest.json">
   <title>Kosame DSS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=Aleo:wght@300;400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -288,18 +290,19 @@ button:active, [onclick]:active {
   0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.15); animation-timing-function: ease-out; }
   25%  { opacity: 1; transform: translate(-50%,-50%) scale(1); }
   60%  { opacity: 1; transform: translate(-50%,-50%) scale(1.06); animation-timing-function: ease-in; }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% + 46vh)) scale(0.2); }
+  100% { opacity: var(--end-op, 0); transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 46vh))) scale(var(--ds, 0.2)); }   /* --dx/--dy/--ds/--end-op are set from JS: where it lands */
 }
 .ks-fly-core { line-height: 1.15; }
 .ks-fly-pre, .ks-fly-post { font-size: 19px; color: rgba(255,255,255,0.5); }
-.ks-fly img { max-height: 36vh; max-width: 80vw; width: auto; height: auto; filter: drop-shadow(0 0 8px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 28px rgba(var(--ks-dog-glow),0.55)); }
+.ks-fly img { height: 36vh; max-width: 80vw; width: auto; filter: drop-shadow(0 0 8px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 28px rgba(var(--ks-dog-glow),0.55)); }
 .ks-flylayer .ks-skip { position: absolute; top: 16px; right: 16px; margin: 0; }
-#ks-final { display: none; width: 100%; flex-direction: column; align-items: center; animation: fadeIn 0.6s ease; }
+#ks-final { display: none; width: 100%; flex-direction: column; align-items: center; }
+#ks-final.ks-in .ks-dog-msg, #ks-final.ks-in .ks-dog-warn, #ks-final.ks-in .ks-res-panel, #ks-final.ks-in .ks-div-actions, #ks-final.ks-in .ks-actions { animation: fadeIn 0.5s ease both; }
 
 /* ── Dogs (chill / work) ── */
 .ks-dog-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 26px; }
 .ks-dog {
-  max-height: 170px; max-width: 70%; width: auto; height: auto;
+  height: 170px; max-width: 70%; width: auto; object-fit: contain;   /* fixed height: the empty dog slot has its size before the image loads */
   filter: drop-shadow(0 0 6px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 22px rgba(var(--ks-dog-glow),0.55)) drop-shadow(0 0 46px rgba(var(--ks-dog-glow),0.25));
 }
 .ks-dog-msg { font-family: 'IM Fell English', serif; font-style: italic; font-size: 24px; color: #f5f0e8; text-shadow: 0 0 8px rgba(var(--ks-dog-glow),0.7); }
@@ -778,7 +781,7 @@ function goTo(screenId, _fromPopState) {
 
 window.addEventListener('popstate', function(e) {
   const screenId = (e.state && e.state.spgoScreen) || 'screen-kosame-lookup';
-  if (screenId !== 'screen-kosame-result') ksClearTimers();
+  if (screenId !== 'screen-kosame-result') { ksClearTimers(); ksFlyLayer(false); }
   goTo(screenId, true);
 });
 
@@ -936,7 +939,9 @@ function kosameEnter() { ksFsEnter(); goTo('screen-kosame-lookup'); }
 // ── Full screen (needs a tap; Android Chrome / Brave allow it, iPhone Safari does not) ──
 const KS_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 const KS_ICON_FS_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-function ksFsOK() { const d = document; return !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
+// Installed as an app (home-screen icon, see manifest.json): already full screen, no browser message, so no toggle
+function ksIsApp() { return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function ksFsOK() { const d = document; return !ksIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
 function ksFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
 function ksFsToggle() {
   const d = document, e = d.documentElement;
@@ -1138,7 +1143,7 @@ function ksCalPick(d) { ksCalClose(); ksFetch(ksCalY, ksCalM + 1, d); }
 let ksTimers = [];
 let ksStarsPending = [];
 
-function ksClearTimers() { ksTimers.forEach(clearTimeout); ksTimers = []; ksFlyLayer(false); }
+function ksClearTimers() { ksTimers.forEach(clearTimeout); ksTimers = []; }
 
 // Item colours and the danger rule come from the backend (Config.gs); this is only the fallback colour
 const KS_COLOR_DEFAULT = '#f5f0e8';
@@ -1266,9 +1271,11 @@ function ksLoadColors() {
       if (rules.length) ksColorRules = rules;
     });
 }
+// Compare in a normalised form: compatibility characters (e.g. ㊥ = 中), invisible marks and a leading BOM are ignored
+function ksNorm(s) { return String(s).replace(/^\uFEFF/, '').normalize('NFKC').replace(/[\u200B-\u200D\uFE0E\uFE0F\uFEFF]/g, ''); }
 function ksColorFor(text) {
-  const t = String(text);
-  for (let i = 0; i < ksColorRules.length; i++) if (t.indexOf(ksColorRules[i][0]) !== -1) return ksColorRules[i][1];
+  const t = ksNorm(text);
+  for (let i = 0; i < ksColorRules.length; i++) if (t.indexOf(ksNorm(ksColorRules[i][0])) !== -1) return ksColorRules[i][1];
   return '';
 }
 // Colour an element by its text; coloured text also gets the crisp glow (shared CSS: .glow-crisp / .glow-crisp-dark)
@@ -1318,12 +1325,40 @@ function ksFly(text) {
     if (x[0] !== 'core' && sp.style.color) sp.style.opacity = '0.8';
     el.appendChild(sp);
   });
-  el.classList.remove('go');
-  void el.offsetWidth;
-  el.classList.add('go');
+  ksFlyTarget('list');
+  ksFlyGo();
 }
 
-function ksFlyLayer(on) { document.getElementById('ks-flylayer').style.display = on ? 'block' : 'none'; }
+let ksFlyHideT = null;
+function ksFlyLayer(on, fade) {
+  const l = document.getElementById('ks-flylayer');
+  clearTimeout(ksFlyHideT);
+  if (on) { l.style.transition = 'none'; l.style.opacity = '1'; l.style.display = 'block'; document.documentElement.style.overflow = 'hidden'; return; }
+  document.documentElement.style.overflow = '';
+  if (!fade) { l.style.display = 'none'; return; }
+  l.style.transition = 'opacity 0.35s ease'; l.style.opacity = '0';
+  ksFlyHideT = setTimeout(function () { l.style.display = 'none'; }, 360);
+}
+
+// Where a flying item lands: the stars on the list box, the dog exactly on its own empty slot (viewport coordinates)
+function ksFlyTarget(what) {
+  const el = document.getElementById('ks-fly');
+  const W = window.innerWidth, H = window.innerHeight;
+  let tx = W / 2, ty = H * 0.88, ds = 0.2, op = 0;
+  if (what === 'dog') {
+    const r = document.getElementById('ks-dog-img').getBoundingClientRect();
+    const w = document.querySelector('#screen-kosame-result .ks-dog-wrap').getBoundingClientRect();
+    tx = w.left + w.width / 2; ty = r.top + r.height / 2; ds = r.height / (0.36 * H); op = 1;
+  } else {
+    const r = document.querySelector('#screen-kosame-result .ks-res-panel').getBoundingClientRect();
+    tx = r.left + r.width / 2; ty = r.top + 40;
+  }
+  ty = Math.min(ty, H - 40);                       // never below the visible screen
+  el.style.setProperty('--dx', (tx - W / 2) + 'px');
+  el.style.setProperty('--dy', (ty - H * 0.42) + 'px');
+  el.style.setProperty('--ds', ds);
+  el.style.setProperty('--end-op', op);
+}
 function ksFlyGo() { const el = document.getElementById('ks-fly'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 
 // The dog flies in the same way, after the last star
@@ -1333,6 +1368,7 @@ function ksFlyDog() {
   const img = document.createElement('img');
   img.src = ksCleanUrl(ksDanger ? ksDogs.chill : ksDogs.work);
   el.appendChild(img);
+  ksFlyTarget('dog');
   ksFlyGo();
 }
 
@@ -1341,11 +1377,9 @@ function ksIsToday(d) {
   return !!d && d.y === t.getFullYear() && d.m === t.getMonth() + 1 && d.d === t.getDate();
 }
 
-// After the dog (or Skip): close the fly layer, show the dog + the full list
-function ksReveal() {
-  ksClearTimers();   // also closes the fly layer
+// Builds the dog + list (invisible, but taking their space, so the flying items know where to land)
+function ksPrepareFinal() {
   const fin = document.getElementById('ks-final');
-
   const danger = ksDanger;
   const img = document.getElementById('ks-dog-img');
   img.style.display = '';
@@ -1359,17 +1393,25 @@ function ksReveal() {
     const txt = document.createElement('span'); txt.className = 'warning-text'; txt.textContent = 'Check DSS before using. There are secondary vicious stars as well.';
     warn.appendChild(ico); warn.appendChild(txt);
   }
-
   const ul = document.getElementById('ks-star-list');
   ul.innerHTML = '';
   const n = ksStarsPending.length;
   if (!n) ul.innerHTML = '<li class="ks-none">No stars for this date.</li>';
   else ksStarsPending.forEach(ksAddStar);
   document.getElementById('ks-res-count').textContent = n ? 'Why?' : '';
-
-  fin.style.display = 'none';
-  void fin.offsetWidth;
+  fin.classList.remove('ks-in');
+  fin.style.visibility = 'hidden';
   fin.style.display = 'flex';
+}
+
+// After the dog has landed (or Skip): the dog + list appear, the dim layer fades away
+function ksReveal() {
+  ksClearTimers();
+  const fin = document.getElementById('ks-final');
+  fin.style.visibility = 'visible';
+  void fin.offsetWidth;
+  fin.classList.add('ks-in');
+  ksFlyLayer(false, true);
   document.getElementById('ks-shot-row-r').classList.add('show');
   ksUpdateMore();
 }
@@ -1386,11 +1428,13 @@ function ksShowResult(data) {
   ksDanger = !!data.danger;
 
   document.getElementById('ks-final').style.display = 'none';
+  document.getElementById('ks-final').style.visibility = 'hidden';
   document.getElementById('ks-shot-row-r').classList.remove('show');
   document.getElementById('ks-fly').classList.remove('go');
   document.getElementById('ks-fly').innerHTML = '';
 
   goTo('screen-kosame-result');
+  ksPrepareFinal();
   ksFlyLayer(true);
 
   const n = ksStarsPending.length;
@@ -1401,7 +1445,7 @@ function ksShowResult(data) {
   ksTimers.push(setTimeout(ksReveal, 300 + (n + 1) * KS_FLY_MS + 100));
 }
 
-function ksBack() { ksClearTimers(); goTo('screen-kosame-lookup'); }
+function ksBack() { ksClearTimers(); ksFlyLayer(false); goTo('screen-kosame-lookup'); }
 
 // ================================================================
 // DG comments (Tier 1), sorry dog, screenshot
