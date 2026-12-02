@@ -58,9 +58,9 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
   <meta property="og:title" content="Kosame DSS · DS (iii) Ajisai">
-  <meta property="og:description" content="DS (iii) Ajisai · SPGo">  <meta property="og:image" content="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
-  <link rel="apple-touch-icon" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
+  <meta property="og:description" content="DS (iii) Ajisai · SPGo">  <meta property="og:image" content="https://i.postimg.cc/gkDJTvfZ/Ajisai-Portal-Favicon.png">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/gkDJTvfZ/Ajisai-Portal-Favicon.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/gkDJTvfZ/Ajisai-Portal-Favicon.png">
 
   <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
 <style>
@@ -96,6 +96,7 @@ button:active, [onclick]:active {
 
 /* ── Lookup screen ── */
 #screen-kosame-lookup { padding-top: 40px; }
+.ks-home { cursor: pointer; }   /* logo on the result / DG screens: back to the date picking screen */
 .ks-picker-row .ks-cal-icon { flex: none; width: 54px; padding: 0; font-size: 24px; border-radius: 10px; }
 /* ── Splash: image chosen and animated by JS (see "Splash images" in the script) ── */
 #kosame-splash-bg {
@@ -255,6 +256,7 @@ button:active, [onclick]:active {
   border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 .ks-star:last-child { border-bottom: none; }
+.ks-star-gloss { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; line-height: 1.25; font-weight: 400; }   /* Han Viet + English look: .han-gloss-hv / -en in spgo-core.css */
 .ks-none { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; padding: 10px 0; }
 
 /* ── Date info block (shown on the result screen and the DG screen) ── */
@@ -294,7 +296,7 @@ button:active, [onclick]:active {
 }
 .ks-fly-core { line-height: 1.15; }
 .ks-fly-pre, .ks-fly-post { font-size: 19px; color: rgba(255,255,255,0.5); }
-.ks-fly img { height: 36vh; max-width: 80vw; width: auto; filter: drop-shadow(0 0 8px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 28px rgba(var(--ks-dog-glow),0.55)); }
+.ks-fly img { height: 36vh; max-width: 80vw; width: auto; flex: none; object-fit: contain;   /* never squeezed: keeps its own proportions */ filter: drop-shadow(0 0 8px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 28px rgba(var(--ks-dog-glow),0.55)); }
 .ks-flylayer .ks-skip { position: absolute; top: 16px; right: 16px; margin: 0; }
 #ks-final { display: none; width: 100%; flex-direction: column; align-items: center; }
 #ks-final.ks-in .ks-dog-msg, #ks-final.ks-in .ks-dog-warn, #ks-final.ks-in .ks-res-panel, #ks-final.ks-in .ks-div-actions, #ks-final.ks-in .ks-actions { animation: fadeIn 0.5s ease both; }
@@ -324,6 +326,7 @@ button:active, [onclick]:active {
 /* ── DG button under the list ── */
 .ks-actions { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .ks-actions .ks-btn { width: 80%; }
+.ks-lock-note { margin-top: 10px; font-family: 'Crimson Pro', serif; font-size: 15px; text-align: center; }
 .screen.ks-clone .ks-bg, .screen.ks-clone .ks-bg-dim { position: absolute; }
 
 /* ── Save screenshot: small support button, tied to the footer message ── */
@@ -526,7 +529,7 @@ button:active, [onclick]:active {
     <button class="back-btn" onclick="ksBack()">‹<span class="back-btn-label"></span></button>
     <div class="brand brand--sm">
       <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS">
+      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
   </div>
@@ -546,7 +549,10 @@ button:active, [onclick]:active {
       </div>
       <div class="section-divider section-divider--major ks-div-actions"></div>
       <div class="ks-actions">
-        <button class="ks-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
+        <button class="ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
+        <div class="ks-lock-note warning-text">🔒 For current DST users only</div>
+        <div class="section-divider section-divider--major"></div>
+        <button class="ks-btn" type="button" disabled>🕖 Hours</button>
       </div>
     </div>
   </div>
@@ -567,7 +573,7 @@ button:active, [onclick]:active {
     <button class="back-btn" onclick="goTo('screen-kosame-result')">‹<span class="back-btn-label"></span></button>
     <div class="brand brand--sm">
       <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS">
+      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
   </div>
@@ -1151,6 +1157,8 @@ let ksDanger = false;
 
 // ── Dictionary: hanviet.txt  (term | Han Viet | English) ──
 let ksDict = {};
+let ksDictN = {};   // same entries, keyed by the normalised full text (used for star names)
+function ksStarKey(s) { return ksNorm(s).replace(/\s+/g, ' ').trim(); }
 function ksLoadDict() {
   return fetch('/Go5.SHARED/hanviet.txt', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.text() : ''; })
@@ -1160,7 +1168,7 @@ function ksLoadDict() {
         l = l.trim();
         if (!l || l.charAt(0) === '#') return;
         const p = l.split('|').map(function (x) { return x.trim(); });
-        if (p[0]) ksDict[p[0]] = { hv: p[1] || '', en: p[2] || '' };
+        if (p[0]) { ksDict[p[0]] = { hv: p[1] || '', en: p[2] || '' }; ksDictN[ksStarKey(p[0])] = ksDict[p[0]]; }
       });
     });
 }
@@ -1173,6 +1181,8 @@ function ksGloss(text) {
   if (parts.every(Boolean)) return { hv: parts.join(' '), en: '' };
   return { hv: '', en: '' };
 }
+// Han Viet + English of a star name (full name match); empty when the name is not listed
+function ksStarGloss(text) { return ksDictN[ksStarKey(text)] || { hv: '', en: '' }; }
 // Chinese text with Han Viet and English underneath (lines that are empty are skipped)
 function ksGlossEl(text) {
   const wrap = document.createElement('div');
@@ -1290,9 +1300,20 @@ function ksAddStar(item) {
   const ul = document.getElementById('ks-star-list');
   const li = document.createElement('li');
   li.className = 'ks-star';
-  li.textContent = item.text;
-  li.style.color = KS_COLOR_DEFAULT;
-  ksPaint(li, item.text);
+  const name = document.createElement('div');
+  name.className = 'ks-star-name';
+  name.textContent = item.text;
+  name.style.color = KS_COLOR_DEFAULT;
+  ksPaint(name, item.text);                       // colour + glow on the name only, not on the gloss
+  li.appendChild(name);
+  const g = ksStarGloss(item.text);
+  if (g.hv || g.en) {
+    const gl = document.createElement('div');
+    gl.className = 'ks-star-gloss';
+    if (g.hv) { const d = document.createElement('div'); d.className = 'han-gloss-hv'; d.textContent = g.hv; gl.appendChild(d); }
+    if (g.en) { const d = document.createElement('div'); d.className = 'han-gloss-en'; d.textContent = g.en; gl.appendChild(d); }
+    li.appendChild(gl);
+  }
   ul.appendChild(li);
 }
 
@@ -1348,7 +1369,8 @@ function ksFlyTarget(what) {
   if (what === 'dog') {
     const r = document.getElementById('ks-dog-img').getBoundingClientRect();
     const w = document.querySelector('#screen-kosame-result .ks-dog-wrap').getBoundingClientRect();
-    tx = w.left + w.width / 2; ty = r.top + r.height / 2; ds = r.height / (0.36 * H); op = 1;
+    const fi = document.querySelector('#ks-fly img');
+    tx = w.left + w.width / 2; ty = r.top + r.height / 2; ds = r.height / ((fi && fi.offsetHeight) || 0.36 * H); op = 1;
   } else {
     const r = document.querySelector('#screen-kosame-result .ks-res-panel').getBoundingClientRect();
     tx = r.left + r.width / 2; ty = r.top + 40;
@@ -1396,9 +1418,10 @@ function ksPrepareFinal() {
   const ul = document.getElementById('ks-star-list');
   ul.innerHTML = '';
   const n = ksStarsPending.length;
-  if (!n) ul.innerHTML = '<li class="ks-none">No stars for this date.</li>';
+  if (!n) ul.innerHTML = '<li class="ks-none">No <strong><em>super</em></strong> vicious stars for this date.</li>';
   else ksStarsPending.forEach(ksAddStar);
   document.getElementById('ks-res-count').textContent = n ? 'Why?' : '';
+  document.getElementById('ks-dg-btn').disabled = (currentTier !== 1);     // DG's comment: Tier 1 only
   fin.classList.remove('ks-in');
   fin.style.visibility = 'hidden';
   fin.style.display = 'flex';
