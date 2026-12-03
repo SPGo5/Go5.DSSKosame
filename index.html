@@ -39,6 +39,8 @@
   - Text colours are decided by the TEXT (not the sheet column): /Go5.SHARED/textcolors.txt (term | colour). Rule-coloured text gets a faint white glow.
   - Dangerous day (backend "danger" flag: 12DO = 閉, or a value in star columns K-O) shows the chill dog; otherwise the work dog.
   - DG's comment button (under the list): Tier 1 opens screen-kosame-dg (backend action=dg, Tier 1 only); everyone else sees the sorry dog.
+  - Hours (Tier 1): button under the list -> screen-kosame-hours (12 boxes, list from /Go5.SHARED/hours.txt) -> screen-kosame-hour
+    (backend action=hour&y&m&d&h=<branch char>, Kosame_DSS_Hour.gs). Good = blue, bad = red, OK mark = blue box (shared CSS .star-cols).
   - Save screenshot: html2canvas copy of the result screen (without back/skip/DG/save buttons).
   - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
   - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
@@ -341,6 +343,27 @@ button:active, [onclick]:active {
 .ks-dg-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .ks-dg-note { width: 100%; text-align: left; white-space: pre-wrap; font-family: 'Crimson Pro', serif; font-size: 19px; line-height: 1.55; color: #f5f0e8; }   /* printed version of the standard comment */
 
+/* ── Hours (Tier 1) ── */
+.ks-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ks-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; background: var(--dim2) !important; border: 1px solid var(--border-dim) !important; cursor: pointer; -webkit-appearance: none; appearance: none; color: inherit; font: inherit; }
+.ks-hour:disabled { opacity: 0.5; }
+.ks-hour .ks-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
+.ks-hour .ks-hour-time, .ks-hour .ks-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; color: var(--color-gloss-hv); }
+.ks-hour .ks-hour-extra { font-size: 11px; color: var(--color-gloss-en); }
+.ks-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 12px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
+.ks-hour-head .ks-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
+.ks-hours-box { padding: 12px 6px; }
+.ks-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
+.ks-qmdj-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--dim2) !important; color: #f5f0e8 !important; font-family: 'Crimson Pro', serif; font-size: 17px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.ks-qmdj-toggle .ks-chev { display: inline-block; transition: transform 0.25s ease; color: var(--sky); }
+.ks-qmdj-toggle.open .ks-chev { transform: rotate(180deg); }
+.ks-qmdj-box { display: none; width: 100%; }
+.ks-qmdj-box.open { display: block; }
+.ks-qmdj-box .star-col { color: #f5f0e8; font-size: 18px; }
+.ks-qmdj-box .star-line.sep { color: rgba(255,255,255,0.35); }
+.ks-qmdj-100f { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.18); padding-left: 12px; padding-right: 12px; font-family: 'Crimson Pro', serif; font-size: 18px; line-height: 1.5; color: #f5f0e8; overflow-wrap: anywhere; }
+.ks-qmdj-100f .ks-cap { margin-bottom: 4px; }
+
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
 .ks-pop { display: none; position: fixed; inset: 0; z-index: 99997; background: rgba(0,0,30,0.82); align-items: center; justify-content: center; flex-direction: column; padding: 24px; }
 .ks-pop-card { position: relative; border-radius: 14px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; padding: 26px 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
@@ -547,9 +570,10 @@ button:active, [onclick]:active {
       <div class="section-divider section-divider--major ks-div-actions"></div>
       <div class="ks-actions">
         <button class="ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
-        <div class="ks-lock-note warning-text">🔒 For current DST users only</div>
+        <div class="ks-lock-note warning-text" id="ks-dg-lock">🔒 For current DST users only</div>
         <div class="section-divider section-divider--major"></div>
-        <button class="ks-btn" type="button" disabled>🕖 Hours</button>
+        <button class="ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
+        <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
       </div>
     </div>
   </div>
@@ -589,6 +613,62 @@ button:active, [onclick]:active {
     </div>
   </div>
   <div class="ks-shot-row show"><button class="ks-shot" type="button" onclick="ksSaveShot('screen-kosame-dg')">📷 Save screenshot</button></div>
+  <div class="portal-footer">
+    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
+    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+    <div class="version-stamp"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     HOURS SCREENS (Tier 1): pick an hour -> hour result
+     ═══════════════════════════════════════════════ -->
+<div id="screen-kosame-hours" class="screen" data-screen-name="Hours">
+  <div class="inner-header" style="max-width:420px; width:100%;">
+    <button class="back-btn" onclick="goTo('screen-kosame-result')">‹<span class="back-btn-label"></span></button>
+    <div class="brand brand--sm">
+      <div class="brand-title">Kosame DSS</div>
+      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
+      <div class="brand-sub">DS (iii) Ajisai</div>
+    </div>
+  </div>
+  <div class="ks-result-wrap">
+    <div class="ks-info" id="ks-hours-info"></div>
+    <div class="section-divider section-divider--major"></div>
+    <div class="ks-hours-grid" id="ks-hours-grid"></div>
+  </div>
+  <div class="portal-footer">
+    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
+    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
+    <div class="version-stamp"></div>
+  </div>
+</div>
+
+<div id="screen-kosame-hour" class="screen" data-screen-name="Hour">
+  <div class="inner-header" style="max-width:420px; width:100%;">
+    <button class="back-btn" onclick="goTo('screen-kosame-hours')">‹<span class="back-btn-label"></span></button>
+    <div class="brand brand--sm">
+      <div class="brand-title">Kosame DSS</div>
+      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
+      <div class="brand-sub">DS (iii) Ajisai</div>
+    </div>
+  </div>
+  <div class="ks-result-wrap">
+    <div class="ks-info" id="ks-hour-info"></div>
+    <div class="section-divider section-divider--major"></div>
+    <div class="ks-hour-head" id="ks-hour-head"></div>
+    <div class="ks-hour-warn warning-text" id="ks-hour-warn"></div>
+    <div class="ks-res-panel result-box ks-hours-box">
+      <div class="star-cols" id="ks-hour-cols"></div>
+    </div>
+    <button class="ks-qmdj-toggle" id="ks-qmdj-toggle" type="button" onclick="ksQmdjToggle()">
+      <span>Expand to view ☯️ QMDJ of the hour</span><span class="ks-chev">▼</span>
+    </button>
+    <div class="ks-res-panel result-box ks-hours-box ks-qmdj-box" id="ks-qmdj-box">
+      <div class="star-cols" id="ks-qmdj-cols"></div>
+      <div class="ks-qmdj-100f" id="ks-qmdj-100f"></div>
+    </div>
+  </div>
   <div class="portal-footer">
     <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
     <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
@@ -1403,7 +1483,11 @@ function ksPrepareFinal() {
   if (!n) ul.innerHTML = '<li class="ks-none">No <strong><em>super</em></strong> vicious stars for this date.</li>';
   else ksStarsPending.forEach(ksAddStar);
   document.getElementById('ks-res-count').textContent = n ? 'Why?' : '';
-  document.getElementById('ks-dg-btn').disabled = (currentTier !== 1);     // DG's comment: Tier 1 only
+  const t1 = (currentTier === 1);                                           // DG's comment + Hours: Tier 1 only
+  document.getElementById('ks-dg-btn').disabled = !t1;
+  document.getElementById('ks-hours-btn').disabled = !t1;
+  document.getElementById('ks-dg-lock').style.display = t1 ? 'none' : '';
+  document.getElementById('ks-hours-lock').style.display = t1 ? 'none' : '';
   fin.classList.remove('ks-in');
   fin.style.visibility = 'hidden';
   fin.style.display = 'flex';
@@ -1524,6 +1608,130 @@ function ksDgShow(kind) {
 }
 function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'; }
 
+// ================================================================
+// HOURS (Tier 1): hour list from /Go5.SHARED/hours.txt, data from backend action=hour
+// ================================================================
+const KS_HOURS_BUILTIN = [
+  ['子', '23:00 (-1) - 01:00', '🌌 midnight'], ['丑', '01:00 - 03:00', ''], ['寅', '03:00 - 05:00', ''], ['卯', '05:00 - 07:00', '🌅 sunrise'],
+  ['辰', '07:00 - 09:00', ''], ['巳', '09:00 - 11:00', ''], ['午', '11:00 - 13:00', '☀️ noon'], ['未', '13:00 - 15:00', ''],
+  ['申', '15:00 - 17:00', ''], ['酉', '17:00 - 19:00', '🌄 sunset'], ['戌', '19:00 - 21:00', ''], ['亥', '21:00 - 23:00', '']
+];
+let ksHoursList = KS_HOURS_BUILTIN.slice();
+let ksHourCache = {};
+function ksLoadHours() {
+  return fetch('/Go5.SHARED/hours.txt', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .catch(function () { return ''; })
+    .then(function (txt) {
+      const list = [];
+      txt.split(/\r?\n/).forEach(function (l) {
+        l = l.trim();
+        if (!l || l.charAt(0) === '#') return;
+        const p = l.split('|').map(function (x) { return x.trim(); });
+        if (p[0] && p[1]) list.push([p[0], p[1], p[2] || '']);
+      });
+      if (list.length) ksHoursList = list;
+    });
+}
+function ksHourInfo(han) { for (let i = 0; i < ksHoursList.length; i++) if (ksHoursList[i][0] === han) return ksHoursList[i]; return [han, '', '']; }
+
+function ksOpenHours() {
+  if (!ksCurrent) return;
+  if (currentTier !== 1) { ksShowSorry(); return; }
+  goTo('screen-kosame-hours');
+  ksBuildInfo(document.getElementById('ks-hours-info'), ksCurrent);
+  const grid = document.getElementById('ks-hours-grid');
+  grid.innerHTML = '';
+  ksHoursList.forEach(function (x) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ks-hour';
+    const han = document.createElement('div'); han.className = 'ks-hour-han'; han.textContent = x[0]; b.appendChild(han);
+    if (x[1]) { const t = document.createElement('div'); t.className = 'ks-hour-time'; t.textContent = x[1]; b.appendChild(t); }
+    if (x[2]) { const t = document.createElement('div'); t.className = 'ks-hour-extra'; t.textContent = x[2]; b.appendChild(t); }
+    b.onclick = function () { ksOpenHour(x[0]); };
+    grid.appendChild(b);
+  });
+}
+
+function ksOpenHour(branch) {
+  if (!ksCurrent) return;
+  if (currentTier !== 1) { ksShowSorry(); return; }
+  const cur = ksCurrent, key = ksDateKey(cur) + '|' + branch;
+  if (ksHourCache[key]) { ksShowHour(ksHourCache[key]); return; }
+  ksBusyShow('Loading');
+  gasJsonp('action=hour&y=' + cur.y + '&m=' + cur.m + '&d=' + cur.d + '&h=' + encodeURIComponent(branch) + '&email=' + encodeURIComponent(ksSavedEmail()), function (data) {
+    ksBusyHide();
+    if (ksCurrent !== cur) return;
+    if (data && data.error === 'tier') { goTo('screen-kosame-result'); ksShowSorry(); return; }
+    if (data && (data.error === 'no_year' || data.error === 'no_date')) { ksShowPopup('⏳', 'Hours not available', 'No hours data was found for this date.'); return; }
+    if (!data || data.error) { ksShowPopup('⚠️', 'Something went wrong', 'The server replied: ' + ((data && data.error) || 'unknown') + ' (the backend may need to be redeployed).'); return; }
+    ksHourCache[key] = data;
+    ksShowHour(data);
+  }, function (err) { ksBusyHide(); ksShowPopup('⚠️', 'Connection problem', 'The server could not be reached (' + err + '). Please try again.'); }, 25000);
+}
+
+// One column of lines; empty lines keep their space, "....." lines are drawn faint
+function ksStarCol(lines, cls) {
+  const col = document.createElement('div');
+  col.className = 'star-col' + (cls ? ' ' + cls : '');
+  (lines || []).forEach(function (t) {
+    const d = document.createElement('div');
+    d.className = 'star-line' + (/^\.{3,}$/.test(t) ? ' sep' : '');
+    d.textContent = t;
+    col.appendChild(d);
+  });
+  return col;
+}
+
+function ksShowHour(data) {
+  const info = ksHourInfo(data.hour);
+  ksBuildInfo(document.getElementById('ks-hour-info'), ksCurrent);
+  const head = document.getElementById('ks-hour-head');
+  head.innerHTML = '';
+  head.appendChild(ksGlossEl(data.label || data.hour));
+  if (info[1]) { const r = document.createElement('div'); r.className = 'ks-hour-range'; r.textContent = '🕖 ' + info[1]; head.appendChild(r); }
+
+  // data checks: tell the Admin when the sheet cell does not belong to this date / hour
+  const w = [];
+  (data.warnings || []).forEach(function (k) {
+    if (k === 'date') w.push('⚠️ The date in the Hours sheet (' + (data.sheetDate || '?') + ') does not match this date. Admin, please check the data.');
+    else if (k === 'hour') w.push('⚠️ The hour label in the Hours sheet (' + (data.label || '?') + ') does not match ' + data.hour + '. Admin, please check the data.');
+    else if (k === 'header') w.push('⚠️ The first line of this Hours cell could not be read. Admin, please check the data.');
+  });
+  const wb = document.getElementById('ks-hour-warn');
+  wb.innerHTML = '';
+  w.forEach(function (t) { const d = document.createElement('div'); d.textContent = t; wb.appendChild(d); });
+  wb.style.display = w.length ? 'block' : 'none';
+
+  const cols = document.getElementById('ks-hour-cols');
+  cols.innerHTML = '';
+  cols.className = 'star-cols' + (data.ok ? ' is-ok' : '');
+  cols.appendChild(ksStarCol(data.good, 'star-good'));
+  cols.appendChild(ksStarCol(data.bad, 'star-bad'));
+
+  const q = document.getElementById('ks-qmdj-cols');
+  q.innerHTML = '';
+  q.appendChild(ksStarCol(data.qmdjLeft));
+  q.appendChild(ksStarCol(data.qmdjRight));
+  const f = document.getElementById('ks-qmdj-100f');
+  f.innerHTML = '';
+  if (data.f100 && data.f100.length) {
+    const cap = document.createElement('div'); cap.className = 'ks-cap'; cap.textContent = '100F'; f.appendChild(cap);
+    data.f100.forEach(function (t) { const d = document.createElement('div'); d.textContent = t; f.appendChild(d); });
+    f.style.display = 'block';
+  } else f.style.display = 'none';
+
+  document.getElementById('ks-qmdj-box').classList.remove('open');      // always starts folded
+  document.getElementById('ks-qmdj-toggle').classList.remove('open');
+  goTo('screen-kosame-hour');
+}
+function ksQmdjToggle() {
+  const b = document.getElementById('ks-qmdj-toggle'), box = document.getElementById('ks-qmdj-box');
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open); b.classList.toggle('open', open);
+  if (open) setTimeout(function () { try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 50);
+}
+
 // Save a picture of the result screen or the DG screen (without back / skip / arrows / buttons).
 // On the DG screen the buttons are replaced by a box holding DG's standard comment.
 function ksSaveShot(screenId) {
@@ -1606,6 +1814,7 @@ function ksStart() {
   ksFsIcon();
   ksLoadDogs();
   ksLoadDict();
+  ksLoadHours();
   ksLoadColors();
   ksInitPicker();
   checkOAuthReturn();
