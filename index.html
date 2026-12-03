@@ -369,11 +369,8 @@ button:active, [onclick]:active {
 
 /* ── Full-screen toggle and the "more below" arrow ── */
 .ks-fs { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 9990; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,40,0.55) !important; color: rgba(255,255,255,0.75) !important; display: none; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.ks-fs svg, .ks-more svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ks-fs svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ks-fs svg { width: 20px; height: 20px; }
-.ks-more { position: fixed; right: 12px; bottom: 90px; z-index: 9990; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(var(--brand-glow),0.6); background: rgba(0,0,40,0.6) !important; color: rgb(var(--brand-glow)) !important; box-shadow: 0 0 12px rgba(var(--brand-glow),0.5); display: none; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; animation: ksNudge 1.3s ease-in-out infinite; }
-.ks-more svg { width: 26px; height: 26px; }
-@keyframes ksNudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
 
 /* Loading states */
 .sp-loading { font-family: 'IM Fell English', serif !important; }
@@ -652,12 +649,12 @@ button:active, [onclick]:active {
 <!-- Busy overlay (shared CSS: .sp-busy) -->
 <div id="ks-busy" class="sp-busy"><div class="sp-busy-text" id="ks-busy-text">Searching</div></div>
 
-<!-- Full screen toggle + "more below" arrow -->
+<!-- Full screen toggle (the "more below" arrow comes from spgo-extras.js) -->
 <button id="ks-fs" class="ks-fs" type="button" aria-label="Full screen" onclick="ksFsToggle()"></button>
-<button id="ks-more" class="ks-more" type="button" aria-label="Scroll down" onclick="ksMore()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
 <script>
 // ================================================================
 // Kosame DSS — Auxiliary Stars lookup (sibling of GYO)
@@ -965,21 +962,6 @@ function ksFsIcon() {
 }
 document.addEventListener('fullscreenchange', ksFsIcon);
 document.addEventListener('webkitfullscreenchange', ksFsIcon);
-
-// ── Arrow on the right: shown while there is more of the result below the visible part ──
-function ksUpdateMore() {
-  const b = document.getElementById('ks-more');
-  if (!b) return;
-  const s = document.querySelector('.screen.active');
-  const id = s ? s.id : '';
-  const flying = document.getElementById('ks-flylayer').style.display === 'block';
-  const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
-  b.style.display = ((id === 'screen-kosame-result' || id === 'screen-kosame-dg') && !flying && left > 60) ? 'flex' : 'none';
-}
-function ksMore() { window.scrollBy({ top: Math.round(window.innerHeight * 0.7), behavior: 'smooth' }); }
-window.addEventListener('scroll', ksUpdateMore, { passive: true });
-window.addEventListener('resize', ksUpdateMore);
-setInterval(ksUpdateMore, 700);
 
 // ================================================================
 // DATE PICKER
@@ -1436,7 +1418,6 @@ function ksReveal() {
   fin.classList.add('ks-in');
   ksFlyLayer(false, true);
   document.getElementById('ks-shot-row-r').classList.add('show');
-  ksUpdateMore();
 }
 function ksFinish() { ksReveal(); }
 
