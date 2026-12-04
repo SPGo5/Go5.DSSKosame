@@ -44,6 +44,9 @@
   - Save screenshot: html2canvas copy of the result screen (without back/skip/DG/save buttons).
   - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
   - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
+  - PRESSABLE BUTTONS: shared rule in spgo-core.css (class "sp-btn": glow + slight pop on hover/press). This page only OVERRIDES colours
+    (comment "OVERRIDE of the shared pressable-button rule"): .ks-btn, .ks-quick buttons, .ks-arrow, .ks-hour, .ks-qmdj-toggle.
+  - DATE PICKER = SPGo.datePicker (shared, spgo-extras.js): [📅] [Day] [Month] [Year]. Never build a local one.
   ════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -99,7 +102,6 @@ button:active, [onclick]:active {
 /* ── Lookup screen ── */
 #screen-kosame-lookup { padding-top: 40px; }
 .ks-home { cursor: pointer; }   /* logo on the result / DG screens: back to the date picking screen */
-.ks-picker-row .ks-cal-icon { flex: none; width: 54px; padding: 0; font-size: 24px; border-radius: 10px; }
 /* ── Splash: image chosen and animated by JS (see "Splash images" in the script) ── */
 #kosame-splash-bg {
   background-size: cover;
@@ -117,39 +119,8 @@ button:active, [onclick]:active {
 @media (prefers-reduced-motion: reduce) {
   #kosame-splash-bg.ks-pan { animation: none; }
 }
-.ks-picker-label {
-  font-family: 'Cinzel', serif;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
-  display: block;
-  margin-bottom: 8px;
-}
-.ks-picker-row {
-  display: flex;
-  gap: 10px;
-  width: 100%;
-  max-width: 420px;
-  margin-bottom: 22px;
-}
-.ks-picker-row select {
-  min-width: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(0,191,255,0.3);
-  background: rgba(0,0,0,0.35);
-  color: #ffffff;
-  font-family: 'Crimson Pro', serif;
-  font-size: 18px;
-  padding: 12px 8px;
-  outline: none;
-}
-.ks-picker-row select option { background: #000073; color: #ffffff; }
-#ks-sel-day   { flex: 2; }
-#ks-sel-month { flex: 4; }
-#ks-sel-year  { flex: 3; }
 
-.ks-btn {
+.ks-btn {   /* OVERRIDE of the shared pressable-button rule (colours / shape) */
   font-family: 'IM Fell English', serif;
   font-size: 18px;
   font-weight: 700;
@@ -172,7 +143,7 @@ button:active, [onclick]:active {
 /* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
 .ks-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 6px; }
 .ks-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.ks-quick button {
+.ks-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
   width: 100%;
   padding: 11px 2px;
   border-radius: 10px;
@@ -269,8 +240,7 @@ button:active, [onclick]:active {
 .ks-datebox .ks-res-lunar { margin: 0; font-size: 20px; }
 .ks-arrow { flex: none; width: 46px; height: 58px; border-radius: 12px; border: 1px solid var(--border); background: var(--dim2) !important; color: var(--sky) !important; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .ks-arrow svg { width: 26px; height: 26px; }
-.ks-arrow svg, .ks-cal-nav svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ks-cal-nav svg { width: 20px; height: 20px; }
+.ks-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ks-arrow:disabled { opacity: 0.35; cursor: default; }
 .ks-pillars { display: flex; gap: 8px; width: 100%; }
 .ks-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 10px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
@@ -376,19 +346,6 @@ button:active, [onclick]:active {
 .ks-sorry-msg { margin-top: 16px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 22px; color: #f5f0e8; text-shadow: 0 0 8px rgba(var(--ks-dog-glow),0.7); text-align: center; }
 .ks-sorry-x { position: fixed; top: 14px; right: 16px; z-index: 99999; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.15); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
 
-/* Calendar pop-up */
-.ks-cal-card { position: relative; width: 100%; max-width: 360px; border-radius: 14px; padding: 46px 12px 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-.ks-cal-head { display: flex; align-items: center; gap: 2px; margin-bottom: 10px; }
-.ks-cal-title { flex: 1; text-align: center; font-family: 'Cinzel', serif; font-size: 15px; font-weight: 600; letter-spacing: 0.08em; }
-.ks-cal-nav { width: 34px; height: 36px; border: none; background: none; color: var(--color-light-text); display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 8px; }
-.ks-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.ks-cal-wd { font-family: 'Cinzel', serif; font-size: 10px; text-align: center; color: rgba(0,0,115,0.55); padding: 4px 0; }
-.ks-cal-day { aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--color-light-text); font-family: 'Crimson Pro', serif; font-size: 18px; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.ks-cal-empty { aspect-ratio: 1; }
-.ks-cal-foot { display: flex; justify-content: center; margin-top: 12px; }
-.ks-cal-today { padding: 8px 26px; border-radius: 10px; border: 1.5px solid var(--navy); background: none; color: var(--navy); font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; }
-.ks-cal-day.today { background: var(--color-today) !important; color: #fff !important; font-weight: 700; }
-.ks-cal-day.sel { border: 2px solid var(--navy); font-weight: 700; }
 
 /* ── Full-screen toggle and the "more below" arrow ── */
 .ks-fs { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 9990; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,40,0.55) !important; color: rgba(255,255,255,0.75) !important; display: none; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
@@ -513,23 +470,15 @@ button:active, [onclick]:active {
   </div>
 
   <div class="ks-quick-row">
-    <div class="ks-quick"><button type="button" onclick="ksQuick(-1)">T-1</button><div class="ks-quick-date" id="ks-qd-m1"></div></div>
-    <div class="ks-quick ks-today"><button type="button" onclick="ksQuick(0)">Today</button><div class="ks-quick-date" id="ks-qd-0"></div></div>
-    <div class="ks-quick"><button type="button" onclick="ksQuick(1)">T+1</button><div class="ks-quick-date" id="ks-qd-1"></div></div>
-    <div class="ks-quick"><button type="button" onclick="ksQuick(2)">T+2</button><div class="ks-quick-date" id="ks-qd-2"></div></div>
+    <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(-1)">T-1</button><div class="ks-quick-date" id="ks-qd-m1"></div></div>
+    <div class="ks-quick ks-today"><button class="sp-btn" type="button" onclick="ksQuick(0)">Today</button><div class="ks-quick-date" id="ks-qd-0"></div></div>
+    <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(1)">T+1</button><div class="ks-quick-date" id="ks-qd-1"></div></div>
+    <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(2)">T+2</button><div class="ks-quick-date" id="ks-qd-2"></div></div>
   </div>
   <div class="section-divider section-divider--major"></div>
-  <div style="width:100%; max-width:420px; margin-bottom:6px;">
-    <label class="ks-picker-label">Or pick another date:</label>
-  </div>
-  <div class="ks-picker-row">
-    <button class="btn-light ks-cal-icon" type="button" aria-label="Open calendar" onclick="ksCalOpen()">📅</button>
-    <select id="ks-sel-day" aria-label="Day"></select>
-    <select id="ks-sel-month" aria-label="Month" onchange="ksFillDays()"></select>
-    <select id="ks-sel-year" aria-label="Year" onchange="ksFillDays()"></select>
-  </div>
+  <div id="ks-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>   <!-- shared date picker: SPGo.datePicker -->
 
-  <button class="ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
+  <button class="sp-btn ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
 
   <div class="portal-footer">
     <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
@@ -569,10 +518,10 @@ button:active, [onclick]:active {
       </div>
       <div class="section-divider section-divider--major ks-div-actions"></div>
       <div class="ks-actions">
-        <button class="ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
+        <button class="sp-btn ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
         <div class="ks-lock-note warning-text" id="ks-dg-lock">🔒 For current DST users only</div>
         <div class="section-divider section-divider--major"></div>
-        <button class="ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
+        <button class="sp-btn ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
         <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
       </div>
     </div>
@@ -661,7 +610,7 @@ button:active, [onclick]:active {
     <div class="ks-res-panel result-box ks-hours-box">
       <div class="star-cols" id="ks-hour-cols"></div>
     </div>
-    <button class="ks-qmdj-toggle" id="ks-qmdj-toggle" type="button" onclick="ksQmdjToggle()">
+    <button class="sp-btn ks-qmdj-toggle" id="ks-qmdj-toggle" type="button" onclick="ksQmdjToggle()">
       <span>Expand to view ☯️ QMDJ of the hour</span><span class="ks-chev">▼</span>
     </button>
     <div class="ks-res-panel result-box ks-hours-box ks-qmdj-box" id="ks-qmdj-box">
@@ -682,23 +631,6 @@ button:active, [onclick]:active {
     <button class="ks-pop-x" type="button" aria-label="Close" onclick="ksClosePop()">✕</button>
     <div class="ks-pop-title" id="ks-pop-title"></div>
     <div id="ks-pop-body"></div>
-  </div>
-</div>
-
-<!-- Calendar pop-up -->
-<div id="ks-cal" class="ks-pop">
-  <div class="ks-cal-card light-box">
-    <button class="ks-pop-x" type="button" aria-label="Close" onclick="ksCalClose()">✕</button>
-    <div class="ks-cal-head">
-      <button class="ks-cal-nav" type="button" aria-label="Previous year" onclick="ksCalMove(-12)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button>
-      <button class="ks-cal-nav" type="button" aria-label="Previous month" onclick="ksCalMove(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <div class="ks-cal-title" id="ks-cal-title"></div>
-      <button class="ks-cal-nav" type="button" aria-label="Next month" onclick="ksCalMove(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="ks-cal-nav" type="button" aria-label="Next year" onclick="ksCalMove(12)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg></button>
-    </div>
-    <div class="ks-cal-grid" id="ks-cal-wd"></div>
-    <div class="ks-cal-grid" id="ks-cal-days"></div>
-    <div class="ks-cal-foot"><button class="ks-cal-today" type="button" onclick="ksCalToday()">Today</button></div>
   </div>
 </div>
 
@@ -1066,39 +998,19 @@ function ksUpdateQuickLabels() {
 function ksQuick(off) {
   if (ksBusy) return;
   const d = ksOffsetDate(off);
-  document.getElementById('ks-sel-year').value = String(d.getFullYear());
-  document.getElementById('ks-sel-month').value = String(d.getMonth() + 1);
-  ksFillDays(d.getDate());
+  ksPicker.set(d.getFullYear(), d.getMonth() + 1, d.getDate());
   ksLookup();
 }
 
+// Shared date picker (SPGo.datePicker in spgo-extras.js): [📅] [Day] [Month] [Year] + monthly calendar
+let ksPicker = null;
 function ksInitPicker() {
-  const now = new Date();
-  const yEl = document.getElementById('ks-sel-year');
-  const mEl = document.getElementById('ks-sel-month');
-  if (!yEl || !mEl) return;
-  let html = '';
-  for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 8; y++) {
-    html += '<option value="' + y + '">' + y + '</option>';
-  }
-  yEl.innerHTML = html;
-  yEl.value = String(now.getFullYear());
-  mEl.innerHTML = KS_MONTHS_SHORT.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
-  mEl.value = String(now.getMonth() + 1);
-  ksFillDays(now.getDate());
+  ksPicker = SPGo.datePicker({
+    mount: document.getElementById('ks-picker'), label: 'Or pick another date:', yearsBack: 5, yearsAhead: 8, weekStart: 1,
+    selected: function () { return ksCurrent; },
+    onPick: function (y, m, d) { ksFetch(y, m, d); }
+  });
   ksUpdateQuickLabels();
-}
-
-function ksFillDays(preferredDay) {
-  const dEl = document.getElementById('ks-sel-day');
-  const y = parseInt(document.getElementById('ks-sel-year').value, 10);
-  const m = parseInt(document.getElementById('ks-sel-month').value, 10);
-  const keep = preferredDay || parseInt(dEl.value, 10) || 1;
-  const n = new Date(y, m, 0).getDate();
-  let html = '';
-  for (let d = 1; d <= n; d++) html += '<option value="' + d + '">' + d + '</option>';
-  dEl.innerHTML = html;
-  dEl.value = String(Math.min(keep, n));
 }
 
 // ── Popup ──
@@ -1130,9 +1042,8 @@ function ksSetBusy(b) {
 
 // Reads the three pickers
 function ksLookup() {
-  ksFetch(parseInt(document.getElementById('ks-sel-year').value, 10),
-          parseInt(document.getElementById('ks-sel-month').value, 10),
-          parseInt(document.getElementById('ks-sel-day').value, 10));
+  const v = ksPicker.get();
+  ksFetch(v.y, v.m, v.d);
 }
 
 // Looks up one date and shows the result screen (used by Look Up, quick buttons, calendar and the day arrows)
@@ -1166,44 +1077,6 @@ function ksStep(delta) {
   const t = new Date(ksCurrent.y, ksCurrent.m - 1, ksCurrent.d + delta);
   ksFetch(t.getFullYear(), t.getMonth() + 1, t.getDate());
 }
-
-// ── Calendar pop-up ──
-const KS_WEEK_START = 1;   // 1 = weeks start on Monday, 0 = Sunday
-let ksCalY = 0, ksCalM = 0;
-function ksCalOpen() {
-  const b = ksCurrent ? new Date(ksCurrent.y, ksCurrent.m - 1, 1) : new Date();
-  ksCalY = b.getFullYear(); ksCalM = b.getMonth();
-  ksCalRender();
-  document.getElementById('ks-cal').style.display = 'flex';
-}
-function ksCalClose() { document.getElementById('ks-cal').style.display = 'none'; }
-function ksCalMove(n) {
-  const d = new Date(ksCalY, ksCalM + n, 1);
-  ksCalY = d.getFullYear(); ksCalM = d.getMonth();
-  ksCalRender();
-}
-function ksCalRender() {
-  document.getElementById('ks-cal-title').textContent = KS_MONTHS_SHORT[ksCalM] + ' ' + ksCalY;
-  const names = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-  let wd = '';
-  for (let i = 0; i < 7; i++) wd += '<div class="ks-cal-wd">' + names[(i + KS_WEEK_START) % 7] + '</div>';
-  document.getElementById('ks-cal-wd').innerHTML = wd;
-  const lead = (new Date(ksCalY, ksCalM, 1).getDay() - KS_WEEK_START + 7) % 7;
-  const n = new Date(ksCalY, ksCalM + 1, 0).getDate();
-  const t = new Date();
-  let html = '';
-  for (let i = 0; i < lead; i++) html += '<div class="ks-cal-empty"></div>';
-  for (let d = 1; d <= n; d++) {
-    let cls = 'ks-cal-day';
-    if (t.getFullYear() === ksCalY && t.getMonth() === ksCalM && t.getDate() === d) cls += ' today';
-    if (ksCurrent && ksCurrent.y === ksCalY && ksCurrent.m === ksCalM + 1 && ksCurrent.d === d) cls += ' sel';
-    html += '<button type="button" class="' + cls + '" onclick="ksCalPick(' + d + ')">' + d + '</button>';
-  }
-  for (let i = lead + n; i < 42; i++) html += '<div class="ks-cal-empty"></div>';   // always 6 rows: the pop-up never changes height
-  document.getElementById('ks-cal-days').innerHTML = html;
-}
-function ksCalToday() { const t = new Date(); ksCalY = t.getFullYear(); ksCalM = t.getMonth(); ksCalRender(); }
-function ksCalPick(d) { ksCalClose(); ksFetch(ksCalY, ksCalM + 1, d); }
 
 // ================================================================
 // RESULT — stars appear one per second, then the page stays static
@@ -1270,7 +1143,7 @@ function ksBuildInfo(box, data) {
   const mk = function (cls, txt) { const d = document.createElement('div'); d.className = cls; if (txt !== undefined) d.textContent = txt; return d; };
   const arrow = function (icon, label, delta) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ks-arrow'; b.innerHTML = icon;
+    b.type = 'button'; b.className = 'sp-btn ks-arrow'; b.innerHTML = icon;
     b.setAttribute('aria-label', label); b.disabled = ksBusy;
     b.onclick = function () { ksStep(delta); };
     return b;
@@ -1644,7 +1517,7 @@ function ksOpenHours() {
   grid.innerHTML = '';
   ksHoursList.forEach(function (x) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ks-hour';
+    b.type = 'button'; b.className = 'sp-btn ks-hour';
     const han = document.createElement('div'); han.className = 'ks-hour-han'; han.textContent = x[0]; b.appendChild(han);
     if (x[1]) { const t = document.createElement('div'); t.className = 'ks-hour-time'; t.textContent = x[1]; b.appendChild(t); }
     if (x[2]) { const t = document.createElement('div'); t.className = 'ks-hour-extra'; t.textContent = x[2]; b.appendChild(t); }
@@ -1806,7 +1679,7 @@ document.addEventListener('click', function(e) {
 
 function ksStart() {
   // Pop-ups close when the dark area around them is tapped (done here, not with onclick, so a touch does not shrink the whole overlay)
-  [['ks-pop', ksClosePop], ['ks-cal', ksCalClose], ['ks-sorry', ksCloseSorry], ['ks-popup', ksClosePopup]].forEach(function (p) {
+  [['ks-pop', ksClosePop], ['ks-sorry', ksCloseSorry], ['ks-popup', ksClosePopup]].forEach(function (p) {
     const el = document.getElementById(p[0]);
     if (el) el.addEventListener('click', function (e) { if (e.target === el) p[1](); });
   });
