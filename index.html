@@ -238,7 +238,7 @@ button:active, [onclick]:active {
 .ks-datebox { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--dim2); border: 1px solid var(--border-dim); }
 .ks-datebox .ks-res-date  { margin: 0; font-size: 20px; }
 .ks-datebox .ks-res-lunar { margin: 0; font-size: 20px; }
-.ks-arrow { flex: none; width: 46px; height: 58px; border-radius: 12px; border: 1px solid var(--border); background: var(--dim2) !important; color: var(--sky) !important; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.ks-arrow { flex: none; width: 46px; height: 58px; border-radius: 12px; color: var(--sky); display: flex; align-items: center; justify-content: center; }
 .ks-arrow svg { width: 26px; height: 26px; }
 .ks-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ks-arrow:disabled { opacity: 0.35; cursor: default; }
@@ -315,16 +315,17 @@ button:active, [onclick]:active {
 
 /* ── Hours (Tier 1) ── */
 .ks-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.ks-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; background: var(--dim2) !important; border: 1px solid var(--border-dim) !important; cursor: pointer; -webkit-appearance: none; appearance: none; color: inherit; font: inherit; }
+.ks-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
 .ks-hour:disabled { opacity: 0.5; }
 .ks-hour .ks-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
+.ks-hour { min-height: 92px; }
 .ks-hour .ks-hour-time, .ks-hour .ks-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; color: var(--color-gloss-hv); }
 .ks-hour .ks-hour-extra { font-size: 11px; color: var(--color-gloss-en); }
 .ks-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 12px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
 .ks-hour-head .ks-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
 .ks-hours-box { padding: 12px 6px; }
 .ks-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
-.ks-qmdj-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--dim2) !important; color: #f5f0e8 !important; font-family: 'Crimson Pro', serif; font-size: 17px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.ks-qmdj-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 12px; font-family: 'Crimson Pro', serif; font-size: 17px; }   /* look = the shared pressable-button rule (sp-btn) */
 .ks-qmdj-toggle .ks-chev { display: inline-block; transition: transform 0.25s ease; color: var(--sky); }
 .ks-qmdj-toggle.open .ks-chev { transform: rotate(180deg); }
 .ks-qmdj-box { display: none; width: 100%; }
@@ -955,7 +956,7 @@ function kosameEnter() { ksFsEnter(); goTo('screen-kosame-lookup'); }
 const KS_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 const KS_ICON_FS_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 // Installed as an app (home-screen icon, see manifest.json): already full screen, no browser message, so no toggle
-function ksIsApp() { return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function ksIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
 function ksFsOK() { const d = document; return !ksIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
 function ksFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
 function ksFsToggle() {
