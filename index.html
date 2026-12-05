@@ -39,9 +39,11 @@
   - Text colours are decided by the TEXT (not the sheet column): /Go5.SHARED/textcolors.txt (term | colour). Rule-coloured text gets a faint white glow.
   - Dangerous day (backend "danger" flag: 12DO = 閉, or a value in star columns K-O) shows the chill dog; otherwise the work dog.
   - DG's comment button (under the list): Tier 1 opens screen-kosame-dg (backend action=dg, Tier 1 only); everyone else sees the sorry dog.
+  - Kami Haircut Advice button (result screen, under Hours): redirect to ../Go5.DSSKami/index.html?from=kosame; Kami's back button returns with ?resume=1.
+  - Screenshot, full-screen and exit buttons are shared (spgo-extras.js) — nothing in this page.
   - Hours (Tier 1): button under the list -> screen-kosame-hours (12 boxes, list from /Go5.SHARED/hours.txt) -> screen-kosame-hour
     (backend action=hour&y&m&d&h=<branch char>, Kosame_DSS_Hour.gs). Good = blue, bad = red, OK mark = blue box (shared CSS .star-cols).
-  - Save screenshot: html2canvas copy of the result screen (without back/skip/DG/save buttons).
+  - Screenshot: shared camera button (spgo-extras.js), this page only tidies the copy (spShotPrepare); of the result screen (without back/skip/DG/save buttons).
   - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
   - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
   - PRESSABLE BUTTONS: shared rule in spgo-core.css (class "sp-btn": glow + slight pop on hover/press). This page only OVERRIDES colours
@@ -54,7 +56,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="only light">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#00004a">
   <link rel="manifest" href="manifest.json">
   <title>Kosame DSS</title>
@@ -301,11 +303,6 @@ button:active, [onclick]:active {
 .ks-lock-note { margin-top: 10px; font-family: 'Crimson Pro', serif; font-size: 15px; text-align: center; }
 .screen.ks-clone .ks-bg, .screen.ks-clone .ks-bg-dim { position: absolute; }
 
-/* ── Save screenshot: small support button, tied to the footer message ── */
-.ks-shot-row { width: 100%; max-width: 420px; margin-top: auto; padding-top: 40px; display: flex; justify-content: center; visibility: hidden; position: relative; z-index: 1; }
-.ks-shot-row.show { visibility: visible; }
-.ks-shot-row + .portal-footer { margin-top: 0; border-top: none; padding-top: 12px; }
-.ks-shot { background: none; border: 1px solid rgba(255,255,255,0.22); color: rgba(255,255,255,0.6); font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.1em; padding: 7px 16px; border-radius: 8px; cursor: pointer; }
 
 /* ── DG screen ── */
 .ks-dg-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -349,9 +346,6 @@ button:active, [onclick]:active {
 
 
 /* ── Full-screen toggle and the "more below" arrow ── */
-.ks-fs { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 9990; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,40,0.55) !important; color: rgba(255,255,255,0.75) !important; display: none; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.ks-fs svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ks-fs svg { width: 20px; height: 20px; }
 
 /* Loading states */
 .sp-loading { font-family: 'IM Fell English', serif !important; }
@@ -524,11 +518,12 @@ button:active, [onclick]:active {
         <div class="section-divider section-divider--major"></div>
         <button class="sp-btn ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
         <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
+        <div class="section-divider section-divider--major"></div>
+        <button class="sp-btn ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
       </div>
     </div>
   </div>
 
-  <div class="ks-shot-row" id="ks-shot-row-r"><button class="ks-shot" type="button" onclick="ksSaveShot('screen-kosame-result')">📷 Save screenshot</button></div>
   <div class="portal-footer" style="position:relative; z-index:1;">
     <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
     <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
@@ -562,7 +557,6 @@ button:active, [onclick]:active {
       <button class="btn-light ks-opt" type="button" onclick="ksDgShow('vnm')">🇻🇳 Vietnamese</button>
     </div>
   </div>
-  <div class="ks-shot-row show"><button class="ks-shot" type="button" onclick="ksSaveShot('screen-kosame-dg')">📷 Save screenshot</button></div>
   <div class="portal-footer">
     <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
     <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
@@ -663,7 +657,6 @@ button:active, [onclick]:active {
 <div id="ks-busy" class="sp-busy"><div class="sp-busy-text" id="ks-busy-text">Searching</div></div>
 
 <!-- Full screen toggle (the "more below" arrow comes from spgo-extras.js) -->
-<button id="ks-fs" class="ks-fs" type="button" aria-label="Full screen" onclick="ksFsToggle()"></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
@@ -921,7 +914,7 @@ function checkOAuthReturn() {
 }
 
 // ── Home state: splash first ──
-function setHomeState() { goTo('screen-kosame-splash'); }
+function setHomeState() { if (/[?&]resume=1/.test(location.search)) { goTo('screen-kosame-lookup'); } else { goTo('screen-kosame-splash'); } }   // resume=1: coming back from Kami
 
 // ── Logout ──
 function toggleLogoutPopup() {
@@ -951,6 +944,8 @@ function initGoogleAuth() {}
 function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'; }
 
 function kosameEnter() { ksFsEnter(); goTo('screen-kosame-lookup'); }
+// Kami (haircut advice) is its own app: this is a redirect that behaves like part of Kosame (Kami shows a back button that returns here)
+function ksOpenKami() { location.href = '../Go5.DSSKami/index.html?from=kosame'; }
 
 // ── Full screen (needs a tap; Android Chrome / Brave allow it, iPhone Safari does not) ──
 const KS_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
@@ -1375,7 +1370,6 @@ function ksReveal() {
   void fin.offsetWidth;
   fin.classList.add('ks-in');
   ksFlyLayer(false, true);
-  document.getElementById('ks-shot-row-r').classList.add('show');
 }
 function ksFinish() { ksReveal(); }
 
@@ -1391,7 +1385,6 @@ function ksShowResult(data) {
 
   document.getElementById('ks-final').style.display = 'none';
   document.getElementById('ks-final').style.visibility = 'hidden';
-  document.getElementById('ks-shot-row-r').classList.remove('show');
   document.getElementById('ks-fly').classList.remove('go');
   document.getElementById('ks-fly').innerHTML = '';
 
@@ -1412,7 +1405,7 @@ function ksBack() { ksClearTimers(); ksFlyLayer(false); goTo('screen-kosame-look
 // ================================================================
 // DG comments (Tier 1), sorry dog, screenshot
 // ================================================================
-let ksCurrent = null, ksDgCache = {}, ksDgData = null, ksShotBusy = false;
+let ksCurrent = null, ksDgCache = {}, ksDgData = null;
 
 function ksSavedEmail() {
   try { return (JSON.parse(localStorage.getItem('go_saved_user')) || {}).email || ''; } catch (e) { return ''; }
@@ -1608,66 +1601,18 @@ function ksQmdjToggle() {
 
 // Save a picture of the result screen or the DG screen (without back / skip / arrows / buttons).
 // On the DG screen the buttons are replaced by a box holding DG's standard comment.
-function ksSaveShot(screenId) {
-  if (ksShotBusy) return;
-  if (typeof html2canvas !== 'function') { ksShowPopup('⚠️', 'Not available', 'The screenshot tool could not be loaded. Please check your connection and reload.'); return; }
-  const isDg = screenId === 'screen-kosame-dg';
-  if (isDg && !ksDgData) { ksShowPopup('⏳', 'Please wait', "DG's comment is still loading."); return; }
-  const src = document.getElementById(screenId);
-  const btn = src.querySelector('.ks-shot');
-  ksShotBusy = true; btn.disabled = true; ksBusyShow('Saving');
-
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + src.offsetWidth + 'px;';
-  const clone = src.cloneNode(true);
-  clone.classList.add('active', 'ks-clone');
-  clone.style.cssText = 'display:flex;animation:none;position:relative;overflow:hidden;';
-  clone.querySelectorAll('.back-btn, .ks-skip, .ks-actions, .ks-div-actions, .ks-shot-row, .ks-arrow').forEach(function (e) { e.remove(); });
-  if (isDg) {
+// The camera button (shared: SPGo.screenshot in spgo-extras.js) asks this page to tidy the copy of the screen before it is photographed
+window.spShotPrepare = function (clone, screenId) {
+  clone.querySelectorAll('.ks-skip, .ks-actions, .ks-div-actions, .ks-arrow').forEach(function (e) { e.remove(); });
+  if (screenId === 'screen-kosame-dg' && ksDgData) {
     const b = clone.querySelector('.ks-dg-btns');
-    if (b) {
-      const box = document.createElement('div');
-      box.className = 'result-box ks-dg-note';
-      box.textContent = ksDgData.standard || 'Not available.';
-      b.replaceWith(box);
-    }
+    if (b) { const box = document.createElement('div'); box.className = 'result-box ks-dg-note'; box.textContent = ksDgData.standard || 'Not available.'; b.replaceWith(box); }
   }
-  clone.querySelectorAll('*').forEach(function (e) { e.style.animation = 'none'; e.style.transition = 'none'; });   // capture the finished look, not a fade-in
-  wrap.appendChild(clone);
-  document.body.appendChild(wrap);
-
-  const done = function () { wrap.remove(); ksShotBusy = false; btn.disabled = false; ksBusyHide(); };
+};
+window.spShotName = function (screenId) {
   const cur = ksCurrent || {};
-  const name = 'Kosame-DSS-' + (isDg ? 'DG-' : '') + (cur.y || '') + '-' + ksPad2(cur.m || 0) + '-' + ksPad2(cur.d || 0) + '.png';
-  html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#00004a', logging: false }).then(function (canvas) {
-    canvas.toBlob(function (blob) {
-      done();
-      if (!blob) { ksShowPopup('⚠️', 'Could not save', 'The picture could not be created. Please try again.'); return; }
-      ksDeliver(blob, name);
-    }, 'image/png');
-  }).catch(function () {
-    done();
-    ksShowPopup('⚠️', 'Could not save', 'The picture could not be created. Please try again.');
-  });
-}
-
-// Phones: open the share sheet (Save Image); otherwise download the file
-function ksDeliver(blob, name) {
-  const download = function () {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-  };
-  try {
-    const file = new File([blob], name, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file] }).catch(function (err) { if (!err || err.name !== 'AbortError') download(); });
-      return;
-    }
-  } catch (e) {}
-  download();
-}
+  return 'Kosame-DSS-' + (screenId === 'screen-kosame-dg' ? 'DG-' : '') + (cur.y || '') + '-' + ksPad2(cur.m || 0) + '-' + ksPad2(cur.d || 0);
+};
 
 // ── Init ──
 document.addEventListener('click', function(e) {
