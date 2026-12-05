@@ -1,0 +1,7 @@
+# app-header.txt (Go5.DSSKosame) — what the standard HEADER shows in this app (login, date picking, result, DG, Hours).
+# Header = app name, app logo, section name (fonts / sizes / colours are in Go5.SHARED/header.txt).
+# Format:   name | text      One line each. # = note. Keep the  |  . Logo = a DIRECT image link.
+# ⚠ If a line is wrong or missing the page uses the built-in text, nothing breaks.
+name | Kosame DSS
+logo | https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png
+sub | DS (iii) Ajisai
