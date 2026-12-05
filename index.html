@@ -40,6 +40,8 @@
   - Dangerous day (backend "danger" flag: 12DO = 閉, or a value in star columns K-O) shows the chill dog; otherwise the work dog.
   - DG's comment button (under the list): Tier 1 opens screen-kosame-dg (backend action=dg, Tier 1 only); everyone else sees the sorry dog.
   - Kami Haircut Advice button (result screen, under Hours): redirect to ../Go5.DSSKami/index.html?from=kosame; Kami's back button returns with ?resume=1.
+  - HEADER = <div class="sp-header" data-header="app-header.txt"> (texts/logo in app-header.txt of this repo; look in Go5.SHARED/header.txt); logo = home on inner screens.
+    FOOTER = <div class="sp-footer" data-stat="visits_kosame" data-count="read"> (Go5.SHARED/footer.txt, footer-logos.txt).
   - Screenshot, full-screen and exit buttons are shared (spgo-extras.js) — nothing in this page.
   - Hours (Tier 1): button under the list -> screen-kosame-hours (12 boxes, list from /Go5.SHARED/hours.txt) -> screen-kosame-hour
     (backend action=hour&y&m&d&h=<branch char>, Kosame_DSS_Hour.gs). Good = blue, bad = red, OK mark = blue box (shared CSS .star-cols).
@@ -103,7 +105,8 @@ button:active, [onclick]:active {
 
 /* ── Lookup screen ── */
 #screen-kosame-lookup { padding-top: 40px; }
-.ks-home { cursor: pointer; }   /* logo on the result / DG screens: back to the date picking screen */
+.ks-home { cursor: pointer; }
+.sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the result / DG / hours screens: back to the date picking screen */   /* logo on the result / DG screens: back to the date picking screen */
 /* ── Splash: image chosen and animated by JS (see "Splash images" in the script) ── */
 #kosame-splash-bg {
   background-size: cover;
@@ -414,18 +417,13 @@ button:active, [onclick]:active {
      LOGIN SCREEN
      ═══════════════════════════════════════════════ -->
 <div id="screen-kosame-login" class="screen active" data-screen-name="Login">
-  <div class="brand brand--md" style="margin-bottom:40px;">
-    <div class="brand-title">Kosame DSS</div>
-    <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS">
-    <div class="brand-sub">DS (iii) Ajisai</div>
-  </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
     <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
     <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
   </div>
   <div id="login-error-kosame" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
-  <div style="font-family:'Crimson Pro',serif;font-size:11px;font-style:italic;color:rgba(255,255,255,0.3);margin-top:48px;">Kosame DSS · DS (iii) Ajisai · SPGo</div>
-  <div class="version-stamp"></div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <!-- VERIFYING SCREEN -->
@@ -458,11 +456,7 @@ button:active, [onclick]:active {
      LOOKUP SCREEN
      ═══════════════════════════════════════════════ -->
 <div id="screen-kosame-lookup" class="screen" data-screen-name="Look Up">
-  <div class="brand brand--md" style="margin-bottom:24px;">
-    <div class="brand-title">Kosame DSS</div>
-    <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS">
-    <div class="brand-sub">DS (iii) Ajisai</div>
-  </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
 
   <div class="ks-quick-row">
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(-1)">T-1</button><div class="ks-quick-date" id="ks-qd-m1"></div></div>
@@ -475,11 +469,7 @@ button:active, [onclick]:active {
 
   <button class="sp-btn ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
 
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-    <div class="version-stamp"></div>
-  </div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <!-- ═══════════════════════════════════════════════
@@ -491,12 +481,8 @@ button:active, [onclick]:active {
 
   <div class="inner-header" style="max-width:420px; width:100%; position:relative; z-index:1;">
     <button class="back-btn" onclick="ksBack()">‹<span class="back-btn-label"></span></button>
-    <div class="brand brand--sm">
-      <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
-      <div class="brand-sub">DS (iii) Ajisai</div>
-    </div>
   </div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
 
   <div class="ks-result-wrap">
     <div class="ks-info" id="ks-info-main"></div>
@@ -524,11 +510,7 @@ button:active, [onclick]:active {
     </div>
   </div>
 
-  <div class="portal-footer" style="position:relative; z-index:1;">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-    <div class="version-stamp"></div>
-  </div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <!-- ═══════════════════════════════════════════════
@@ -537,12 +519,8 @@ button:active, [onclick]:active {
 <div id="screen-kosame-dg" class="screen" data-screen-name="DG">
   <div class="inner-header" style="max-width:420px; width:100%;">
     <button class="back-btn" onclick="goTo('screen-kosame-result')">‹<span class="back-btn-label"></span></button>
-    <div class="brand brand--sm">
-      <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
-      <div class="brand-sub">DS (iii) Ajisai</div>
-    </div>
   </div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="ks-result-wrap">
     <div class="ks-info" id="ks-dg-info"></div>
     <div class="section-divider section-divider--major"></div>
@@ -557,11 +535,7 @@ button:active, [onclick]:active {
       <button class="btn-light ks-opt" type="button" onclick="ksDgShow('vnm')">🇻🇳 Vietnamese</button>
     </div>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-    <div class="version-stamp"></div>
-  </div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <!-- ═══════════════════════════════════════════════
@@ -570,33 +544,21 @@ button:active, [onclick]:active {
 <div id="screen-kosame-hours" class="screen" data-screen-name="Hours">
   <div class="inner-header" style="max-width:420px; width:100%;">
     <button class="back-btn" onclick="goTo('screen-kosame-result')">‹<span class="back-btn-label"></span></button>
-    <div class="brand brand--sm">
-      <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
-      <div class="brand-sub">DS (iii) Ajisai</div>
-    </div>
   </div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="ks-result-wrap">
     <div class="ks-info" id="ks-hours-info"></div>
     <div class="section-divider section-divider--major"></div>
     <div class="ks-hours-grid" id="ks-hours-grid"></div>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-    <div class="version-stamp"></div>
-  </div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <div id="screen-kosame-hour" class="screen" data-screen-name="Hour">
   <div class="inner-header" style="max-width:420px; width:100%;">
     <button class="back-btn" onclick="goTo('screen-kosame-hours')">‹<span class="back-btn-label"></span></button>
-    <div class="brand brand--sm">
-      <div class="brand-title">Kosame DSS</div>
-      <img class="brand-logo ks-home" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Kosame DSS" onclick="ksBack()">
-      <div class="brand-sub">DS (iii) Ajisai</div>
-    </div>
   </div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="ks-result-wrap">
     <div class="ks-info" id="ks-hour-info"></div>
     <div class="section-divider section-divider--major"></div>
@@ -613,11 +575,7 @@ button:active, [onclick]:active {
       <div class="ks-qmdj-100f" id="ks-qmdj-100f"></div>
     </div>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-    <div class="version-stamp"></div>
-  </div>
+  <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
 
 <!-- DG text pop-up (light box) -->
@@ -1624,6 +1582,7 @@ document.addEventListener('click', function(e) {
 });
 
 function ksStart() {
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.sp-header[data-home] .sp-header-logo')) ksBack(); });
   // Pop-ups close when the dark area around them is tapped (done here, not with onclick, so a touch does not shrink the whole overlay)
   [['ks-pop', ksClosePop], ['ks-sorry', ksCloseSorry], ['ks-popup', ksClosePopup]].forEach(function (p) {
     const el = document.getElementById(p[0]);
@@ -1636,6 +1595,7 @@ function ksStart() {
   ksLoadHours();
   ksLoadColors();
   ksInitPicker();
+  SPGo.footer();
   checkOAuthReturn();
   gasJsonp('action=ping&stat=visits_kosame', function(data) {
     const el = document.getElementById('kosame-visit-count');
