@@ -339,7 +339,7 @@ button:active, [onclick]:active {
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
 .ks-pop { display: none; position: fixed; inset: 0; z-index: 99997; background: rgba(0,0,30,0.82); align-items: center; justify-content: center; flex-direction: column; padding: 24px; }
 .ks-pop-card { position: relative; border-radius: 14px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; padding: 26px 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-.ks-pop-x { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: none; background: none; color: var(--color-light-text); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 50%; }
+/* .ks-pop-x (close button): the shared rule in spgo-core.css applies (black circle, white X) */
 .ks-pop-title { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(0,0,115,0.6); margin-bottom: 12px; padding-right: 30px; }
 .ks-pop-text { font-family: 'Crimson Pro', serif; font-size: 19px; line-height: 1.6; white-space: pre-wrap; color: var(--color-light-text); }
 .ks-pop-text.han { font-family: var(--font-han); font-size: 21px; }
@@ -355,20 +355,7 @@ button:active, [onclick]:active {
 .sp-loading { font-family: 'IM Fell English', serif !important; }
 
 /* ── Popup (not available / errors) ── */
-#ks-popup-close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: none;
-  color: rgba(255,255,255,0.7);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: 50%;
-}
+/* #ks-popup-close: shared pop-up close rule (.sp-pop-x: black circle, white X) applies */
 
 </style>
 </head>
@@ -598,7 +585,7 @@ button:active, [onclick]:active {
 <!-- Popup (not available / errors) -->
 <div id="ks-popup" style="display:none; position:fixed; inset:0; z-index:99998; background:rgba(0,0,30,0.82); align-items:center; justify-content:center; padding:24px;">
   <div style="position:relative; background:#0a0030; border:1px solid rgba(255,100,100,0.45); border-radius:18px; padding:28px 22px; width:100%; max-width:380px; text-align:center; box-shadow:0 0 40px rgba(255,80,80,0.25);">
-    <button id="ks-popup-close" type="button" aria-label="Close" onclick="ksClosePopup()">✕</button>
+    <button id="ks-popup-close" class="sp-pop-x" type="button" aria-label="Close" onclick="ksClosePopup()">✕</button>
     <div style="font-size:32px; margin-bottom:12px;" id="ks-popup-icon">⏳</div>
     <div style="font-family:'Cinzel',serif; font-size:14px; color:#ff8a80; letter-spacing:0.08em; margin-bottom:10px;" id="ks-popup-title"></div>
     <div style="font-family:'Crimson Pro',serif; font-size:15px; font-style:italic; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.6;" id="ks-popup-desc"></div>
