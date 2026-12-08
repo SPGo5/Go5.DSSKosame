@@ -43,9 +43,9 @@
   - HEADER = <div class="sp-header" data-header="app-header.txt"> (texts/logo in app-header.txt of this repo; look in Go5.SHARED/header.txt); logo = home on inner screens.
     FOOTER = <div class="sp-footer" data-stat="visits_kosame" data-count="read"> (Go5.SHARED/footer.txt, footer-logos.txt).
   - Screenshot, full-screen and exit buttons are shared (spgo-extras.js) — nothing in this page.
-  - Hours (Tier 1): SPUN OFF into its own portal (repo Go5.DSSHour). The "Hours" button redirects to
-    ../Go5.DSSHour/index.html?from=kosame&y=..&m=..&d=.. ; its back button returns here with ?resume=1&y=..&m=..&d=.. (the date picker shows that date).
-    Everything about the 12 hours (list, backend action=hour, QMDJ of the hour) now lives in Go5.DSSHour. Tier 1 lock stays here.
+  - Hours (Tier 1): SPUN OFF into its own portal (repo Go5.DSSJikan). The "Hours" button redirects to
+    ../Go5.DSSJikan/index.html?from=kosame&y=..&m=..&d=.. ; its back button returns here with ?resume=1&y=..&m=..&d=.. (the date picker shows that date).
+    Everything about the 12 hours (list, backend action=hour, QMDJ of the hour) now lives in Go5.DSSJikan. Tier 1 lock stays here.
   - Screenshot: shared camera button (spgo-extras.js), this page only tidies the copy (spShotPrepare); of the result screen (without back/skip/DG/save buttons).
   - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
   - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
@@ -799,7 +799,7 @@ function checkOAuthReturn() {
 }
 
 // ── Home state: splash first ──
-// Coming back from Hour / Kami with ?y=&m=&d= : the date picker shows the date you were looking at
+// Coming back from Jikan / Kami with ?y=&m=&d= : the date picker shows the date you were looking at
 function ksRestoreDate() {
   try {
     const q = new URLSearchParams(location.search), y = parseInt(q.get('y'), 10), m = parseInt(q.get('m'), 10), d = parseInt(q.get('d'), 10);
@@ -1368,12 +1368,12 @@ function ksDgShow(kind) {
 function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'; }
 
 // ================================================================
-// HOURS (Tier 1): spun off into its own portal (repo Go5.DSSHour). The button just opens it, like the Kami button.
+// HOURS (Tier 1): spun off into its own portal (repo Go5.DSSJikan). The button just opens it, like the Kami button.
 // ================================================================
 function ksOpenHours() {
   if (!ksCurrent) return;
   if (currentTier !== 1) { ksShowSorry(); return; }
-  location.href = '../Go5.DSSHour/index.html?from=kosame&y=' + ksCurrent.y + '&m=' + ksCurrent.m + '&d=' + ksCurrent.d;
+  location.href = '../Go5.DSSJikan/index.html?from=kosame&y=' + ksCurrent.y + '&m=' + ksCurrent.m + '&d=' + ksCurrent.d;
 }
 
 // Save a picture of the result screen or the DG screen (without back / skip / arrows / buttons).
