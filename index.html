@@ -674,12 +674,16 @@ function goTo(screenId, _fromPopState) {
 }
 
 window.addEventListener('popstate', function(e) {
+  if (e.state && e.state.spgoGuard) return;
   const screenId = (e.state && e.state.spgoScreen) || 'screen-kosame-lookup';
   if (screenId !== 'screen-kosame-result') { ksClearTimers(); ksFlyLayer(false); }
   goTo(screenId, true);
 });
 
-try { history.replaceState({ spgoScreen: 'screen-kosame-lookup' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+// Back-button floor (shared system, spgo-extras.js): launched on its own -> this home is the last back destination; launched inside SPGo -> back may leave
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-kosame-lookup' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-kosame-lookup' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+}
 
 // ── JSONP helper ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
