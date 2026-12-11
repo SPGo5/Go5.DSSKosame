@@ -148,7 +148,7 @@ button:active, [onclick]:active {
 .ks-btn:hover { background: #fffaaa !important; }
 .ks-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 /* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
-.ks-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 6px; }
+.ks-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; }
 .ks-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .ks-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
   width: 100%;
@@ -197,7 +197,6 @@ button:active, [onclick]:active {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 8px 0 24px;
 }
 .ks-res-date {
   font-family: 'Cinzel', serif;
@@ -281,7 +280,7 @@ button:active, [onclick]:active {
 #ks-final.ks-in .ks-dog-msg, #ks-final.ks-in .ks-dog-warn, #ks-final.ks-in .ks-res-panel, #ks-final.ks-in .ks-div-actions, #ks-final.ks-in .ks-actions { animation: fadeIn 0.5s ease both; }
 
 /* ── Dogs (chill / work) ── */
-.ks-dog-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 26px; }
+.ks-dog-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .ks-dog {
   height: 170px; max-width: 70%; width: auto; object-fit: contain;   /* fixed height: the empty dog slot has its size before the image loads */
   filter: drop-shadow(0 0 6px rgba(var(--ks-dog-glow),0.9)) drop-shadow(0 0 22px rgba(var(--ks-dog-glow),0.55)) drop-shadow(0 0 46px rgba(var(--ks-dog-glow),0.25));
@@ -305,7 +304,7 @@ button:active, [onclick]:active {
 /* ── DG button under the list ── */
 .ks-actions { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .ks-actions .ks-btn { width: 80%; }
-.ks-lock-note { margin-top: 10px; font-family: 'Crimson Pro', serif; font-size: 15px; text-align: center; }
+.ks-lock-note { margin-top: 0; font-family: 'Crimson Pro', serif; font-size: 15px; text-align: center; }
 .screen.ks-clone .ks-bg, .screen.ks-clone .ks-bg-dim { position: absolute; }
 
 
@@ -425,16 +424,18 @@ button:active, [onclick]:active {
 <div id="screen-kosame-lookup" class="screen" data-screen-name="Look Up">
   <div class="sp-header" data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
 
+  <div class="sp-blocks">
   <div class="ks-quick-row">
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(-1)">T-1</button><div class="ks-quick-date" id="ks-qd-m1"></div></div>
     <div class="ks-quick ks-today"><button class="sp-btn" type="button" onclick="ksQuick(0)">Today</button><div class="ks-quick-date" id="ks-qd-0"></div></div>
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(1)">T+1</button><div class="ks-quick-date" id="ks-qd-1"></div></div>
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(2)">T+2</button><div class="ks-quick-date" id="ks-qd-2"></div></div>
   </div>
-  <div class="section-divider section-divider--major"></div>
+  <div class="section-divider"></div>
   <div id="ks-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>   <!-- shared date picker: SPGo.datePicker -->
 
   <button class="sp-btn ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
+  </div>
 
   <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
@@ -451,10 +452,10 @@ button:active, [onclick]:active {
   </div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
 
-  <div class="ks-result-wrap">
+  <div class="ks-result-wrap sp-blocks">
     <div class="ks-info" id="ks-info-main"></div>
-    <div class="section-divider section-divider--major"></div>
-    <div id="ks-final">
+    <div class="section-divider"></div>
+    <div id="ks-final" class="sp-stack">
       <div class="ks-dog-wrap">
         <img class="ks-dog" id="ks-dog-img" alt="">
         <div class="ks-dog-msg" id="ks-dog-msg"></div>
@@ -464,14 +465,18 @@ button:active, [onclick]:active {
         <div class="ks-res-count" id="ks-res-count"></div>
         <ul id="ks-star-list"></ul>
       </div>
-      <div class="section-divider section-divider--major ks-div-actions"></div>
-      <div class="ks-actions">
-        <button class="sp-btn ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
-        <div class="ks-lock-note warning-text" id="ks-dg-lock">🔒 For current DST users only</div>
-        <div class="section-divider section-divider--major"></div>
-        <button class="sp-btn ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
-        <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
-        <div class="section-divider section-divider--major"></div>
+      <div class="section-divider ks-div-actions"></div>
+      <div class="ks-actions sp-stack">
+        <div class="sp-block">
+          <button class="sp-btn ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
+          <div class="ks-lock-note warning-text" id="ks-dg-lock">🔒 For current DST users only</div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="sp-block">
+          <button class="sp-btn ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
+          <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
+        </div>
+        <div class="section-divider"></div>
         <button class="sp-btn ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
       </div>
     </div>
@@ -488,14 +493,14 @@ button:active, [onclick]:active {
     <button class="back-btn" onclick="goTo('screen-kosame-result')">‹<span class="back-btn-label"></span></button>
   </div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="Kosame DSS" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="ks-result-wrap">
+  <div class="ks-result-wrap sp-blocks">
     <div class="ks-info" id="ks-dg-info"></div>
-    <div class="section-divider section-divider--major"></div>
+    <div class="section-divider"></div>
     <div class="ks-res-panel result-box ks-dg-box">
       <div class="ks-cap">Rating by DG</div>
       <div class="ks-dg-rating" id="ks-dg-rating"></div>
     </div>
-    <div class="section-divider section-divider--major"></div>
+    <div class="section-divider"></div>
     <div class="ks-dg-btns">
       <button class="btn-light ks-opt" type="button" onclick="ksDgShow('std')">DG's comment</button>
       <button class="btn-light ks-opt" type="button" onclick="ksDgShow('chn')">🇨🇳 Original Chinese</button>
