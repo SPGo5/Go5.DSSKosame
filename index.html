@@ -32,9 +32,8 @@
     ganzhi:{year,month,day}, twelveDO, danger, stars:[{text,col,color}] } or { error: 'no_year'|'no_date'|'bad_date' }.
     Sheet column layout, star colours and the danger columns live ONLY in Config.gs (KOSAME_LAYOUT).
   - Chinese labels + 12DO show with Han Viet / English from hanviet.txt (term | Han Viet | English). Stars get no gloss.
-  - Splash backgrounds: shuffled from splashes.txt (same folder as this page; one image link per line,
-    built-in list used if the file is missing). JS measures each image: wide images pan left→right,
-    tall images pan top→down, others stay still (see KS_PAN_THRESHOLD / KS_PAN_SPEED).
+  - Splash: the SHARED splash player (SPGo.splash, Go5.SHARED) — pictures from splashes.txt (same folder; one line = image link | credit text),
+    bloom / pan / dim out, ⏮ ⏯ ⏭ and ℹ️ controls. Nothing splash-related is coded in this page.
   - Result screen: each item flies out (Kaiti font, white glow, 1s each), then a dog + the list appear.
     Dog = "chill" if any of columns E-I has a result, else "work" (links in dogs.txt). Box uses shared .result-box.
   - Text colours are decided by the TEXT (not the sheet column): /Go5.SHARED/textcolors.txt (term | colour). Rule-coloured text gets a faint white glow.
@@ -110,23 +109,7 @@ button:active, [onclick]:active {
 #screen-kosame-lookup { padding-top: 40px; }
 .ks-home { cursor: pointer; }
 .sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the result / DG / hours screens: back to the date picking screen */   /* logo on the result / DG screens: back to the date picking screen */
-/* ── Splash: image chosen and animated by JS (see "Splash images" in the script) ── */
-#kosame-splash-bg {
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: 50% 50%;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-#kosame-splash-bg.ks-ready { opacity: 1; }
-#kosame-splash-bg.ks-pan { animation: ksPan var(--ks-pan-dur, 30s) linear infinite alternate; }
-@keyframes ksPan {
-  from { background-position: var(--ks-pos-from, 0% 50%); }
-  to   { background-position: var(--ks-pos-to, 100% 50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #kosame-splash-bg.ks-pan { animation: none; }
-}
+/* Splash picture: shared player (SPGo.splash in Go5.SHARED/spgo-extras.js; looks .sp-splash-bg in spgo-core.css) */
 
 .ks-btn {   /* OVERRIDE of the shared pressable-button rule (colours / shape) */
   font-family: 'IM Fell English', serif;
@@ -402,7 +385,7 @@ button:active, [onclick]:active {
 
 <!-- SPLASH SCREEN -->
 <div id="screen-kosame-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Kosame DSS">
-  <div id="kosame-splash-bg" style="position:absolute; inset:0; background-color:#00004a; z-index:0;"></div>
+  <div id="kosame-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
   <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
   <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="kosameEnter()">
     <div class="brand brand--lg" style="margin-bottom:30px;">
@@ -445,7 +428,7 @@ button:active, [onclick]:active {
      RESULT SCREEN
      ═══════════════════════════════════════════════ -->
 <div id="screen-kosame-result" class="screen" data-screen-name="Result">
-  <div id="ks-result-bg" class="ks-bg"></div>
+  <div id="ks-result-bg" class="ks-bg sp-page-bg"></div>
   <div id="ks-result-bg-dim" class="ks-bg-dim"></div>
 
   <div class="inner-header" style="max-width:420px; width:100%; position:relative; z-index:1;">
@@ -557,91 +540,13 @@ button:active, [onclick]:active {
 // Kosame DSS — Auxiliary Stars lookup (sibling of GYO)
 // ================================================================
 
-// ── Splash images: shuffled; the list comes from splashes.txt (one image link per line) ──
-const KS_SPLASH_BUILTIN = [
-  'https://i.postimg.cc/D0JT7kh9/Hishida_Shunsō_-_Hydrangeas_1902.webp',
-  'https://i.postimg.cc/CM68YC7p/Ohara_Koson_-_Wasps_&_Hydrangeas.avif'
-];
-const KS_PAN_THRESHOLD = 0.2;  // the screen must hide more than 20% of the image before it pans
-const KS_PAN_SPEED     = 29;   // panning speed in pixels per second
-let ksSplashUrl = null, ksSplashSize = null, ksLastVw = 0, ksResizeT = null;
+// ── Splash: the shared player (bloom, pan, dim out, ⏮ ⏯ ⏭, credits). Pictures come from splashes.txt (one link per line) ──
+SPGo.splash({ list: 'splashes.txt', key: 'ks_last_splash', splash: 'kosame-splash-bg',
+              fallback: ['https://i.postimg.cc/D0JT7kh9/Hishida_Shunsō_-_Hydrangeas_1902.webp', 'https://i.postimg.cc/CM68YC7p/Ohara_Koson_-_Wasps_&_Hydrangeas.avif'] });
 
 function ksCleanUrl(u) {
   return String(u).trim().replace(/[^\x21-\x7E]/g, function (c) { return encodeURIComponent(c); });
 }
-
-function ksLoadSplashList() {
-  return fetch('splashes.txt', { cache: 'no-cache' })
-    .then(function (r) { return r.ok ? r.text() : ''; })
-    .catch(function () { return ''; })
-    .then(function (txt) {
-      const list = txt.split(/\r?\n/).map(function (l) { return l.trim(); })
-        .filter(function (l) { return l && l.charAt(0) !== '#'; });
-      return list.length ? list : KS_SPLASH_BUILTIN.slice();
-    });
-}
-
-function ksPickOrder(list) {
-  let last = '';
-  try { last = localStorage.getItem('ks_last_splash') || ''; } catch (e) {}
-  const pool = list.filter(function (u) { return u !== last; });   // avoid showing the same image twice in a row
-  const arr = (pool.length ? pool : list).slice();
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-  }
-  return arr;
-}
-
-function ksTrySplash(order, idx) {
-  if (idx >= order.length) return;                 // none could load: the plain dark background stays
-  const url = ksCleanUrl(order[idx]);
-  const img = new Image();
-  img.onload = function () {
-    ksSplashUrl = url;
-    ksSplashSize = { w: img.naturalWidth, h: img.naturalHeight };
-    try { localStorage.setItem('ks_last_splash', order[idx]); } catch (e) {}
-    ksApplySplash();
-  };
-  img.onerror = function () { ksTrySplash(order, idx + 1); };
-  img.src = url;
-}
-
-function ksApplySplash() {
-  if (!ksSplashUrl || !ksSplashSize) return;
-  const bg = document.getElementById('kosame-splash-bg');
-  const rb = document.getElementById('ks-result-bg');
-  if (!bg) return;
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const w = ksSplashSize.w, h = ksSplashSize.h;
-  const scale = Math.max(vw / w, vh / h);                  // "cover" fit
-  const rw = w * scale, rh = h * scale;
-  const cropX = (rw - vw) / rw, cropY = (rh - vh) / rh;    // share of the image hidden by the screen
-  ksLastVw = vw;
-  bg.classList.remove('ks-pan');
-  bg.style.backgroundImage = 'url("' + ksSplashUrl + '")';
-  if (rb) rb.style.backgroundImage = 'url("' + ksSplashUrl + '")';
-  let from = '50% 50%', to = null, dist = 0;
-  if (cropX > KS_PAN_THRESHOLD && cropX >= cropY) { from = '0% 50%'; to = '100% 50%'; dist = rw - vw; }  // wide: left → right
-  else if (cropY > KS_PAN_THRESHOLD)              { from = '50% 0%'; to = '50% 100%'; dist = rh - vh; }  // tall: top → down
-  bg.style.backgroundPosition = from;
-  if (to) {
-    bg.style.setProperty('--ks-pos-from', from);
-    bg.style.setProperty('--ks-pos-to', to);
-    bg.style.setProperty('--ks-pan-dur', Math.max(8, Math.min(90, dist / KS_PAN_SPEED)).toFixed(1) + 's');
-    void bg.offsetWidth;                                   // restart the animation
-    bg.classList.add('ks-pan');
-  }
-  bg.classList.add('ks-ready');
-}
-
-// Re-fit when the screen is rotated or resized (ignore small height changes from phone address bars)
-window.addEventListener('resize', function () {
-  clearTimeout(ksResizeT);
-  ksResizeT = setTimeout(function () {
-    if (Math.abs(window.innerWidth - ksLastVw) > 40) ksApplySplash();
-  }, 300);
-});
 
 // ── Screen navigation (same pattern as GYO) ──
 function renderScreen(screenId) {
@@ -1419,7 +1324,6 @@ function ksStart() {
     const el = document.getElementById(p[0]);
     if (el) el.addEventListener('click', function (e) { if (e.target === el) p[1](); });
   });
-  ksLoadSplashList().then(function (list) { ksTrySplash(ksPickOrder(list), 0); });
   ksFsIcon();
   ksLoadDogs();
   ksLoadDict();
