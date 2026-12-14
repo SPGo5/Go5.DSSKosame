@@ -50,7 +50,7 @@
   - UI never spells out "auxiliary stars" or what DSS stands for (owner's rule).
   - Visit counter uses Stats sheet key "visits_kosame" (add the row to enable).
   - PRESSABLE BUTTONS: shared rule in spgo-core.css (class "sp-btn": glow + slight pop on hover/press). This page only OVERRIDES colours
-    (comment "OVERRIDE of the shared pressable-button rule"): .ks-btn, .ks-quick buttons, .ks-arrow.
+    (comment "OVERRIDE of the shared pressable-button rule"): none left (the look of every button is the standard .sp-btn; Today = .is-current).
   - DATE PICKER = SPGo.datePicker (shared, spgo-extras.js): [📅] [Day] [Month] [Year]. Never build a local one.
   ════════════════════════════════════════════════════════════
 -->
@@ -111,50 +111,10 @@ button:active, [onclick]:active {
 .sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the result / DG / hours screens: back to the date picking screen */   /* logo on the result / DG screens: back to the date picking screen */
 /* Splash picture: shared player (SPGo.splash in Go5.SHARED/spgo-extras.js; looks .sp-splash-bg in spgo-core.css) */
 
-.ks-btn {   /* OVERRIDE of the shared pressable-button rule (colours / shape) */
-  font-family: 'IM Fell English', serif;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  -webkit-appearance: none;
-  appearance: none;
-  color: #000073 !important;
-  background: #fffde0 !important;
-  border: 1.5px solid #fff9a0;
-  border-radius: 8px;
-  padding: 14px 0;
-  width: 66%;
-  max-width: 277px;   /* 2/3 of the 420px content width, also on wide screens */
-  cursor: pointer;
-  box-shadow: 0 0 4px rgba(255,245,80,0.95), 0 0 22px rgba(255,248,140,0.45);
-  transition: background 0.15s, transform 0.1s;
-}
-.ks-btn:hover { background: #fffaaa !important; }
-.ks-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 /* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
 .ks-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; }
 .ks-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.ks-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
-  width: 100%;
-  padding: 11px 2px;
-  border-radius: 10px;
-  font-family: 'Cinzel', serif;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  background: #ffffff !important;
-  color: #000073 !important;
-  border: 1.5px solid #ffffff;
-}
-.ks-quick.ks-today button {
-  background: var(--color-today) !important;
-  border-color: var(--sky);
-  color: #ffffff !important;
-  font-weight: 700;
-  box-shadow: 0 0 10px var(--color-hub-glow);
-}
+.ks-quick button { width: 100%; padding: 11px 2px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.06em; }   /* size only: the look is the standard .sp-btn; today = .is-current */
 .ks-quick-date { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.4); }
 
 /* ── Result screen ── */
@@ -394,10 +354,6 @@ button:active, [onclick]:active {
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
     <div class="sp-hint" style="margin-bottom:40px">Tap anywhere to enter</div>
-    <div style="position:absolute; bottom:28px; text-align:center;">
-      <div style="font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.15em; color:rgba(255,255,255,0.35);">VISITS</div>
-      <div id="kosame-visit-count" style="font-size:22px; color:rgba(255,255,255,0.6);">—</div>
-    </div>
     <div class="version-stamp version-stamp--abs"></div>
   </div>
 </div>
@@ -411,14 +367,14 @@ button:active, [onclick]:active {
   <div class="sp-blocks">
   <div class="ks-quick-row">
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(-1)">T-1</button><div class="ks-quick-date" id="ks-qd-m1"></div></div>
-    <div class="ks-quick ks-today"><button class="sp-btn" type="button" onclick="ksQuick(0)">Today</button><div class="ks-quick-date" id="ks-qd-0"></div></div>
+    <div class="ks-quick ks-today"><button class="sp-btn is-current" type="button" onclick="ksQuick(0)">Today</button><div class="ks-quick-date" id="ks-qd-0"></div></div>
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(1)">T+1</button><div class="ks-quick-date" id="ks-qd-1"></div></div>
     <div class="ks-quick"><button class="sp-btn" type="button" onclick="ksQuick(2)">T+2</button><div class="ks-quick-date" id="ks-qd-2"></div></div>
   </div>
   <div class="section-divider"></div>
   <div id="ks-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>   <!-- shared date picker: SPGo.datePicker -->
 
-  <button class="sp-btn ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
+  <button class="sp-btn sp-btn--main ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
   </div>
 
   <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
@@ -452,16 +408,16 @@ button:active, [onclick]:active {
       <div class="section-divider ks-div-actions"></div>
       <div class="ks-actions sp-stack">
         <div class="sp-block">
-          <button class="sp-btn ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
+          <button class="sp-btn sp-btn--main ks-btn" id="ks-dg-btn" type="button" onclick="ksOpenDG()">DG's comment</button>
           <div class="ks-lock-note warning-text" id="ks-dg-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
+          <button class="sp-btn sp-btn--main ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
           <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
-        <button class="sp-btn ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
+        <button class="sp-btn sp-btn--main ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
       </div>
     </div>
   </div>
@@ -811,7 +767,7 @@ function ksInitPicker() {
   ksPicker = SPGo.datePicker({
     mount: document.getElementById('ks-picker'), label: 'Or pick another date:', weekStart: 1,
     // years that have a tab in the spreadsheet are enabled; the list is remembered and only re-read when ⟳ is pressed
-    years: { mode: 'current', min: 1900, cacheKey: 'kosame', note: 'n.a.y', available: function () { return new Promise(function (ok, no) { gasJsonp('action=kosameYears', function (d) { if (d && d.years) ok(d.years); else no(); }, no, 20000); }); } },
+    years: SPGo.yearsOpt(),
     selected: function () { return ksCurrent; },
     onPick: function (y, m, d) { ksFetch(y, m, d); }
   });
@@ -1331,10 +1287,7 @@ function ksStart() {
   ksInitPicker();
   SPGo.footer();
   checkOAuthReturn();
-  gasJsonp('action=ping&stat=visits_kosame', function(data) {
-    const el = document.getElementById('kosame-visit-count');
-    if (el && data.count !== undefined) el.textContent = data.count.toLocaleString();
-  }, function() {});
+  gasJsonp('action=ping&stat=visits_kosame', function() {}, function() {});   // counts the visit (the footer only reads the number)
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', ksStart);
