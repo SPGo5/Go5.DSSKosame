@@ -995,7 +995,9 @@ function ksPaint(el, text) {
 function ksAddStar(item) {
   const ul = document.getElementById('ks-star-list');
   const li = document.createElement('li');
-  li.className = 'ks-star';
+  li.className = 'ks-star sp-tappable';          // tap = the star's info box (SPGo.starInfo, data from the Stars spreadsheet)
+  li.setAttribute('role', 'button'); li.tabIndex = 0;
+  li.addEventListener('click', function () { SPGo.starInfo(item.text); });
   const name = document.createElement('div');
   name.className = 'ks-star-name';
   name.textContent = item.text;
@@ -1143,6 +1145,7 @@ const KS_FLY_MS = 2000;   // time per item in the fly-in
 function ksShowResult(data) {
   ksClearTimers();
   ksCurrent = data;
+  SPGo.starInfoPreload();
   ksStarsPending = data.stars.map(function (x) { return (typeof x === 'string') ? { text: x, col: '' } : x; });
 
   ksBuildInfo(document.getElementById('ks-info-main'), data);
