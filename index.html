@@ -344,7 +344,6 @@ button:active, [onclick]:active {
 <div id="screen-kosame-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
   <img src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" class="sp-loading-img" style="width:80px;height:auto;object-fit:contain;">
   <div class="sp-loading">Loading…</div>
-  <div class="version-stamp"></div>
 </div>
 
 <!-- SPLASH SCREEN -->
@@ -386,9 +385,9 @@ button:active, [onclick]:active {
 <!-- ═══════════════════════════════════════════════
      RESULT SCREEN
      ═══════════════════════════════════════════════ -->
-<div id="screen-kosame-result" class="screen" data-screen-name="Result">
-  <div id="ks-result-bg" class="ks-bg sp-page-bg"></div>
-  <div id="ks-result-bg-dim" class="ks-bg-dim"></div>
+<div id="screen-kosame-result" class="screen sp-has-bg" data-screen-name="Result">
+  <div id="ks-result-bg" class="sp-page-bg"></div>
+  <div id="ks-result-bg-dim" class="sp-page-bg-dim"></div>
 
   <div class="inner-header" style="max-width:420px; width:100%; position:relative; z-index:1;">
     <button class="back-btn" onclick="ksBack()">‹<span class="back-btn-label"></span></button>
@@ -745,7 +744,7 @@ const KS_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','
 const KS_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 function ksPad2(n) { return (n < 10 ? '0' : '') + n; }
-function ksOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
+function ksOffsetDate(off) { const t = SPGo.cmToday(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
 
 // Small grey dates under T-1 / Today / T+1 / T+2 (MM/DD/YYYY)
 function ksUpdateQuickLabels() {
@@ -815,7 +814,8 @@ function ksFetch(y, m, d) {
   if (ksBusy) return;
   ksSetBusy(true);
   gasJsonp('action=stars&y=' + y + '&m=' + m + '&d=' + d, function (data) {
-    ksSetBusy(false);
+    const good = data && !data.error && Array.isArray(data.stars);
+    if (!good) ksSetBusy(false);      // a good answer keeps the busy screen up until the result screen is really on show (ksShowResultGo hides it)
     if (data && data.error === 'no_year') {
       ksShowPopup('⏳', 'Not available yet', 'The data for ' + (data.year || y) + ' is not available yet. Please check back later.');
     } else if (data && data.error === 'no_date') {
@@ -1102,7 +1102,7 @@ function ksFlyDog() {
 }
 
 function ksIsToday(d) {
-  const t = new Date();
+  const t = SPGo.cmToday();
   return !!d && d.y === t.getFullYear() && d.m === t.getMonth() + 1 && d.d === t.getDate();
 }
 
@@ -1167,6 +1167,7 @@ function ksShowResult(data) {
 }
 function ksShowResultGo(data, personal) {
   ksClearTimers();
+  ksSetBusy(false);
   ksCurrent = data;
   ksStarsPending = personal.map(function (t) { return { text: t, col: '', personal: true }; }).concat(data.stars.map(function (x) { return (typeof x === 'string') ? { text: x, col: '' } : x; }));
 
