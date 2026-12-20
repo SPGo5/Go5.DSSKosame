@@ -929,7 +929,7 @@ function ksBuildInfo(box, data) {
   box.appendChild(bar);
   const g = data.ganzhi || {};
   const pil = mk('ks-pillars');
-  [['Year', g.year], ['Month', g.month], ['Day', g.day]].forEach(function (x) {
+  [['Day', g.day], ['Month', g.month], ['Year', g.year]].forEach(function (x) {
     if (!x[1]) return;
     const b = mk('ks-pillar');
     b.appendChild(mk('ks-cap', x[0]));
