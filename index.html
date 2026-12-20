@@ -197,12 +197,8 @@ button:active, [onclick]:active {
 .ks-arrow svg { width: 26px; height: 26px; }
 .ks-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ks-arrow:disabled { opacity: 0.35; cursor: default; }
-.ks-pillars { display: flex; gap: 8px; width: 100%; }
-.ks-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px 4px; }   /* information, not a button: no box, no border, no shade */
 .ks-cap { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
 .ks-han { font-size: 28px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
-.ks-12do { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.ks-12do .ks-han { font-size: 36px; font-family: var(--font-han-2); }
 
 /* ── Fly-in: the screen is dimmed; each item flies in big, then falls to the bottom (where the list is) ── */
 .ks-flylayer { display: none; position: fixed; inset: 0; z-index: 99990; background: rgba(0,0,30,0.84); }
@@ -928,21 +924,7 @@ function ksBuildInfo(box, data) {
   bar.appendChild(arrow(KS_ARROW_RIGHT, 'Next day', 1));
   box.appendChild(bar);
   const g = data.ganzhi || {};
-  const pil = mk('ks-pillars');
-  [['Day', g.day], ['Month', g.month], ['Year', g.year]].forEach(function (x) {
-    if (!x[1]) return;
-    const b = mk('ks-pillar');
-    b.appendChild(mk('ks-cap', x[0]));
-    b.appendChild(ksGlossEl(x[1]));
-    pil.appendChild(b);
-  });
-  box.appendChild(pil);
-  if (data.twelveDO) {
-    const dd = mk('ks-12do');
-    dd.appendChild(mk('ks-cap', '12DO'));
-    dd.appendChild(ksGlossEl(data.twelveDO));
-    box.appendChild(dd);
-  }
+  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, clock: true, gloss: ksGlossEl }));   // order, looks and 12DO come from the shared SPGo.pillars
 }
 
 // Dog images: links come from dogs.txt (chill=..., work=...); built-in links are the fallback
