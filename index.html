@@ -43,6 +43,7 @@
   - HEADER = <div class="sp-header"> (texts/logo in app-header.txt of this repo; look in Go5.SHARED/header.txt); logo = home on inner screens.
     FOOTER = <div class="sp-footer" data-stat="visits_kosame" data-count="read"> (Go5.SHARED/footer.txt, footer-logos.txt).
   - Screenshot, full-screen and exit buttons are shared (spgo-extras.js) — nothing in this page.
+  - DSS Tenjiku (Tier 1): button "☵ DSS Tenjiku" under Hours opens ../Go5.DSSTenjiku/index.html?from=kosame&y&m&d (its back button returns here with ?resume=1).
   - Hours (Tier 1): SPUN OFF into its own portal (repo Go5.DSSJikan). The "Hours" button redirects to
     ../Go5.DSSJikan/index.html?from=kosame&y=..&m=..&d=.. ; its back button returns here with ?resume=1&y=..&m=..&d=.. (the date picker shows that date).
     Everything about the 12 hours (list, backend action=hour, QMDJ of the hour) now lives in Go5.DSSJikan. Tier 1 lock stays here.
@@ -417,6 +418,11 @@ button:active, [onclick]:active {
         <div class="sp-block">
           <button class="sp-btn sp-btn--main ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
           <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="sp-block">
+          <button class="sp-btn sp-btn--main ks-btn" id="ks-tj-btn" type="button" onclick="ksOpenTenjiku()" disabled>☵ DSS Tenjiku</button>
+          <div class="ks-lock-note warning-text" id="ks-tj-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
         <button class="sp-btn sp-btn--main ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
@@ -1136,8 +1142,10 @@ function ksPrepareFinal() {
   const t1 = (currentTier === 1);                                           // DG's comment + Hours: Tier 1 only
   document.getElementById('ks-dg-btn').disabled = !t1;
   document.getElementById('ks-hours-btn').disabled = !t1;
+  document.getElementById('ks-tj-btn').disabled = !t1;
   document.getElementById('ks-dg-lock').style.display = t1 ? 'none' : '';
   document.getElementById('ks-hours-lock').style.display = t1 ? 'none' : '';
+  document.getElementById('ks-tj-lock').style.display = t1 ? 'none' : '';
   fin.classList.remove('ks-in');
   fin.style.visibility = 'hidden';
   fin.style.display = 'flex';
@@ -1269,6 +1277,12 @@ function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'
 // ================================================================
 // HOURS (Tier 1): spun off into its own portal (repo Go5.DSSJikan). The button just opens it, like the Kami button.
 // ================================================================
+// DSS Tenjiku (Yijing, Tier 1): its own portal (repo Go5.DSSTenjiku); opens like Hours, with the date shown here
+function ksOpenTenjiku() {
+  if (!ksCurrent) return;
+  if (currentTier !== 1) { ksShowSorry(); return; }
+  location.href = '../Go5.DSSTenjiku/index.html?from=kosame&y=' + ksCurrent.y + '&m=' + ksCurrent.m + '&d=' + ksCurrent.d;
+}
 function ksOpenHours() {
   if (!ksCurrent) return;
   if (currentTier !== 1) { ksShowSorry(); return; }
