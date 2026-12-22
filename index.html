@@ -256,7 +256,11 @@ button:active, [onclick]:active {
 /* ── DG screen ── */
 .ks-dg-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .ks-dg-rating { font-family: 'Cormorant Garamond', serif; font-size: 30px; color: #f5f0e8; text-shadow: 0 0 8px rgba(255,245,80,0.5); min-height: 36px; }
-.ks-dg-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.ks-dg-flags { width: 100%; display: flex; justify-content: flex-start; gap: 8px; margin-bottom: -6px; }   /* like the 3 random-method icons under the question box, aligned left */
+.ks-flag img { width: 26px; height: 20px; object-fit: contain; display: block; }
+.ks-flag:not(.is-on) { opacity: .45; animation: none; filter: none; }
+.ks-dg-note .ks-dg-sub { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 14px 0 6px; }
+.ks-dg-note .han { font-family: var(--font-han); font-size: 21px; line-height: 1.6; }
 .ks-dg-note { width: 100%; text-align: left; white-space: pre-wrap; font-family: 'Crimson Pro', serif; font-size: 19px; line-height: 1.55; color: #f5f0e8; }   /* printed version of the standard comment */
 
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
@@ -445,11 +449,12 @@ button:active, [onclick]:active {
       <div class="ks-dg-rating" id="ks-dg-rating"></div>
     </div>
     <div class="section-divider"></div>
-    <div class="ks-dg-btns">
-      <button class="btn-light ks-opt" type="button" onclick="ksDgShow('std')">DG's comment</button>
-      <button class="btn-light ks-opt" type="button" onclick="ksDgShow('chn')">🇨🇳 Original Chinese</button>
-      <button class="btn-light ks-opt" type="button" onclick="ksDgShow('vnm')">🇻🇳 Vietnamese</button>
+    <div class="ks-dg-flags sp-noshot">
+      <button class="sp-rng-cur ks-flag is-on" type="button" data-k="std" aria-label="English" onclick="ksDgShow('std')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fa-1f1f8.svg" alt="🇺🇸"></button>
+      <button class="sp-rng-cur ks-flag" type="button" data-k="chn" aria-label="中文" onclick="ksDgShow('chn')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1f3.svg" alt="🇨🇳"></button>
+      <button class="sp-rng-cur ks-flag" type="button" data-k="vnm" aria-label="Tiếng Việt" onclick="ksDgShow('vnm')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fb-1f1f3.svg" alt="🇻🇳"></button>
     </div>
+    <div class="result-box ks-dg-note" id="ks-dg-text"></div>
   </div>
   <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
 </div>
@@ -1223,36 +1228,26 @@ function ksOpenDG() {
 
 function ksRenderDg(data) {
   const r = document.getElementById('ks-dg-rating');
-  const btns = document.querySelectorAll('#screen-kosame-dg .ks-opt');   // the 3 light buttons
-  ksDgData = null;
+  const btns = document.querySelectorAll('#screen-kosame-dg .ks-flag');   // the 3 flags
+  ksDgData = null; document.getElementById('ks-dg-text').innerHTML = '';
   r.className = 'ks-dg-rating';
   if (!data) { r.textContent = '—'; btns.forEach(function (b) { b.disabled = true; }); return; }
   if (data.error) { r.textContent = 'Could not load. Please try again.'; btns.forEach(function (b) { b.disabled = true; }); return; }
   ksDgData = data;
   r.textContent = data.rating || '—';
   btns.forEach(function (b) { b.disabled = false; });
+  ksDgShow('std');
 }
 
-function ksDgShow(kind) {
+function ksDgShow(kind) {                       // the comment sits in the box on the screen; the 3 flags switch its language
+  const box = document.getElementById('ks-dg-text');
+  document.querySelectorAll('#screen-kosame-dg .ks-flag').forEach(function (f) { f.classList.toggle('is-on', f.getAttribute('data-k') === kind); });
+  box.innerHTML = '';
   if (!ksDgData) return;
   const d = ksDgData;
-  const map = {
-    std: ["DG's comment",           [{ text: d.standard }]],
-    chn: ['🇨🇳 Original Chinese',   [{ text: d.chinese, han: true }, { label: 'Hán-Việt', text: d.hanViet }]],
-    vnm: ['🇻🇳 Vietnamese',         [{ text: d.vietnamese }]]
-  };
-  const m = map[kind]; if (!m) return;
-  document.getElementById('ks-pop-title').textContent = m[0];
-  const body = document.getElementById('ks-pop-body');
-  body.innerHTML = '';
-  m[1].forEach(function (p, i) {
-    if (i) { const s = document.createElement('div'); s.className = 'ks-pop-sep'; body.appendChild(s); }
-    if (p.label) { const l = document.createElement('div'); l.className = 'ks-pop-sub'; l.textContent = p.label; body.appendChild(l); }
-    const t = document.createElement('div'); t.className = 'ks-pop-text' + (p.han ? ' han' : '');
-    t.textContent = p.text || 'Not available.';
-    body.appendChild(t);
-  });
-  document.getElementById('ks-pop').style.display = 'flex';
+  function add(txt, cls) { const t = document.createElement('div'); if (cls) t.className = cls; t.textContent = txt || 'Not available.'; box.appendChild(t); }
+  if (kind === 'chn') { add(d.chinese, 'han'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet); }
+  else add(kind === 'vnm' ? d.vietnamese : d.standard);
 }
 function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'; }
 
@@ -1272,14 +1267,10 @@ function ksOpenHours() {
 }
 
 // Save a picture of the result screen or the DG screen (without back / skip / arrows / buttons).
-// On the DG screen the buttons are replaced by a box holding DG's standard comment.
+// On the DG screen the picture shows the comment in the language chosen (the flags are left out: sp-noshot).
 // The camera button (shared: SPGo.screenshot in spgo-extras.js) asks this page to tidy the copy of the screen before it is photographed
 window.spShotPrepare = function (clone, screenId) {
   clone.querySelectorAll('.ks-skip, .ks-actions, .ks-div-actions, .ks-arrow').forEach(function (e) { e.remove(); });
-  if (screenId === 'screen-kosame-dg' && ksDgData) {
-    const b = clone.querySelector('.ks-dg-btns');
-    if (b) { const box = document.createElement('div'); box.className = 'result-box ks-dg-note'; box.textContent = ksDgData.standard || 'Not available.'; b.replaceWith(box); }
-  }
 };
 window.spShotName = function (screenId) {
   const cur = ksCurrent || {};
