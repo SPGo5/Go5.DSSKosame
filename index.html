@@ -179,6 +179,7 @@ button:active, [onclick]:active {
   border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 .ks-star:last-child { border-bottom: none; }
+.ks-star:has(+ .ks-sep) { border-bottom: none; }   /* the group divider is the ONLY line there (never two lines) */
 .ks-star-gloss { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; line-height: 1.25; font-weight: 400; }   /* Han Viet + English look: .han-gloss-hv / -en in spgo-core.css */
 .ks-none { font-family: 'Crimson Pro', serif; font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; padding: 10px 0; }
 .ks-warn { font-family: 'Crimson Pro', serif; font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; padding: 4px 0 10px; list-style: none; }
