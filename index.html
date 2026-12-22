@@ -929,7 +929,7 @@ function ksBuildInfo(box, data) {
   bar.appendChild(arrow(KS_ARROW_RIGHT, 'Next day', 1));
   box.appendChild(bar);
   const g = data.ganzhi || {};
-  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, clock: true, gloss: ksGlossEl }));   // order, looks and 12DO come from the shared SPGo.pillars
+  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, gloss: ksGlossEl }));   // order, looks and 12DO come from the shared SPGo.pillars
 }
 
 // Dog images: links come from dogs.txt (chill=..., work=...); built-in links are the fallback
