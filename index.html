@@ -249,6 +249,7 @@ button:active, [onclick]:active {
 /* ── DG button under the list ── */
 .ks-actions { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .ks-actions .ks-btn { width: 80%; }
+.ks-actions .card { width: 100%; box-sizing: border-box; }   /* app cards fill the row */
 .ks-lock-note { margin-top: 0; font-family: 'Crimson Pro', serif; font-size: 15px; text-align: center; }
 .screen.ks-clone .ks-bg, .screen.ks-clone .ks-bg-dim { position: absolute; }
 
@@ -256,21 +257,9 @@ button:active, [onclick]:active {
 /* ── DG screen ── */
 .ks-dg-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .ks-dg-rating { font-family: 'Cormorant Garamond', serif; font-size: 30px; color: #f5f0e8; text-shadow: 0 0 8px rgba(255,245,80,0.5); min-height: 36px; }
-.ks-dg-wrap { width: 100%; display: flex; flex-direction: column; gap: 4px; }   /* flags and comment box are ONE group: the flags sit right on top of the box */
-.ks-dg-flags { width: 100%; display: flex; justify-content: flex-start; gap: 8px; }   /* like the 3 random-method icons under the question box, aligned left */
-.ks-flag img { width: 26px; height: 20px; object-fit: contain; display: block; }
-.ks-flag:not(.is-on) { opacity: .45; animation: none; filter: none; }
 .ks-dg-note .ks-dg-sub { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 14px 0 6px; }
-.ks-dg-note .sp-py { font-size: 21px; line-height: 1.6; }
-/* Red (Chinese) / purple (Han Viet, Vietnamese) are ANCHORS: kept as they are on a light screen; on a dark screen the same hue, lighter, so it reads (rule: --on-dark-mix in spgo-core.css) */
-.ks-dg-note .sp-hv { font-size: 17px; line-height: 1.6; }
-@media (prefers-color-scheme: dark) {
-  @supports (color: color-mix(in oklch, red, white)) {
-    .ks-dg-note .sp-py { color: color-mix(in oklch, var(--color-pinyin), white var(--on-dark-mix)) !important; }
-    .ks-dg-note .sp-hv { color: color-mix(in oklch, var(--color-hv), white var(--on-dark-mix)) !important; }
-  }
-}
-.ks-dg-note { width: 100%; text-align: left; white-space: pre-wrap; font-family: var(--info-font, 'Inter', sans-serif), var(--font-han), sans-serif; font-size: 16px; line-height: 1.6; color: #f5f0e8; }   /* printed version of the standard comment */
+/* text look (fonts, colours): the shared .sp-comment in spgo-core.css */
+.ks-dg-note { width: 100%; text-align: left; }   /* printed version of the standard comment */
 
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
 .ks-pop { display: none; position: fixed; inset: 0; z-index: 99997; background: rgba(0,0,30,0.82); align-items: center; justify-content: center; flex-direction: column; padding: 24px; }
@@ -424,20 +413,20 @@ button:active, [onclick]:active {
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled><img class="sp-app-logo" data-link="logo-jikan" data-alt-emoji="🕖" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Hours</span><span class="sp-app-name">Jikan</span></span></button>
+          <div class="card card-hub" id="ks-hours-btn" role="button" tabindex="0" onclick="ksOpenHours()"><div class="card-icon"><img data-link="logo-jikan" data-alt-emoji="🕖" alt=""></div><div class="card-text"><div class="card-title">Hours</div><div class="card-alias">Jikan</div></div></div>
           <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-momo-btn" type="button" onclick="ksOpenMomo()"><img class="sp-app-logo" data-link="logo-momo" data-alt-emoji="🍑" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Flying Stars</span><span class="sp-app-name">Momo</span></span></button>
+          <div class="card card-hub" id="ks-momo-btn" role="button" tabindex="0" onclick="ksOpenMomo()"><div class="card-icon"><img data-link="logo-momo" data-alt-emoji="🍑" alt=""></div><div class="card-text"><div class="card-title">Flying Stars</div><div class="card-alias">Momo</div></div></div>
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-tj-btn" type="button" onclick="ksOpenTenjiku()" disabled><img class="sp-app-logo" data-link="logo-tenjiku" data-alt-emoji="☵" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Yijing</span><span class="sp-app-name">Tenjiku</span></span></button>
+          <div class="card card-hub" id="ks-tj-btn" role="button" tabindex="0" onclick="ksOpenTenjiku()"><div class="card-icon"><img data-link="logo-tenjiku" data-alt-emoji="☵" alt=""></div><div class="card-text"><div class="card-title">Yijing</div><div class="card-alias">Tenjiku</div></div></div>
           <div class="ks-lock-note warning-text" id="ks-tj-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
-        <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()"><img class="sp-app-logo" data-link="logo-kami" data-alt-emoji="💇" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Haircut Advice</span><span class="sp-app-name">Kami</span></span></button>
+        <div class="card card-hub" id="ks-kami-btn" role="button" tabindex="0" onclick="ksOpenKami()"><div class="card-icon"><img data-link="logo-kami" data-alt-emoji="💇" alt=""></div><div class="card-text"><div class="card-title">Haircut Advice</div><div class="card-alias">Kami</div></div></div>
       </div>
     </div>
   </div>
@@ -461,13 +450,8 @@ button:active, [onclick]:active {
       <div class="ks-dg-rating" id="ks-dg-rating"></div>
     </div>
     <div class="section-divider"></div>
-    <div class="ks-dg-wrap">
-    <div class="ks-dg-flags sp-noshot">
-      <button class="sp-rng-cur ks-flag is-on" type="button" data-k="std" aria-label="English" onclick="ksDgShow('std')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fa-1f1f8.svg" alt="🇺🇸"></button>
-      <button class="sp-rng-cur ks-flag" type="button" data-k="chn" aria-label="中文" onclick="ksDgShow('chn')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1f3.svg" alt="🇨🇳"></button>
-      <button class="sp-rng-cur ks-flag" type="button" data-k="vnm" aria-label="Tiếng Việt" onclick="ksDgShow('vnm')"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fb-1f1f3.svg" alt="🇻🇳"></button>
-    </div>
-    <div class="result-box ks-dg-note" id="ks-dg-text"></div>
+    <div class="sp-lang" id="ks-dg-lang">   <!-- flags: SPGo.langFlags (shared), then the box -->
+    <div class="result-box sp-comment ks-dg-note" id="ks-dg-text"></div>
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
@@ -1149,8 +1133,8 @@ function ksPrepareFinal() {
   document.getElementById('ks-res-count').textContent = n ? 'Why?' : '';
   const t1 = (currentTier === 1);                                           // DG's comment + Hours: Tier 1 only
   document.getElementById('ks-dg-btn').disabled = !t1;
-  document.getElementById('ks-hours-btn').disabled = !t1;
-  document.getElementById('ks-tj-btn').disabled = !t1;
+  document.getElementById('ks-hours-btn').classList.toggle('grayed', !t1);
+  document.getElementById('ks-tj-btn').classList.toggle('grayed', !t1);
   document.getElementById('ks-dg-lock').style.display = t1 ? 'none' : '';
   document.getElementById('ks-hours-lock').style.display = t1 ? 'none' : '';
   document.getElementById('ks-tj-lock').style.display = t1 ? 'none' : '';
@@ -1249,7 +1233,7 @@ function ksOpenDG() {
 
 function ksRenderDg(data) {
   const r = document.getElementById('ks-dg-rating');
-  const btns = document.querySelectorAll('#screen-kosame-dg .ks-flag');   // the 3 flags
+  const btns = document.querySelectorAll('#screen-kosame-dg .sp-flag');   // the 3 flags
   ksDgData = null; document.getElementById('ks-dg-text').innerHTML = ''; document.getElementById('ks-dg-text').style.minHeight = '';
   r.className = 'ks-dg-rating';
   if (!data) { r.textContent = '—'; btns.forEach(function (b) { b.disabled = true; }); return; }
@@ -1265,26 +1249,27 @@ function ksDgFit() {
   box.style.minHeight = '';
   if (!ksDgData) return;
   let max = 0;
-  ['std', 'chn', 'vnm'].forEach(function (k) { ksDgShow(k); max = Math.max(max, box.offsetHeight); });
+  ['en', 'zh', 'vn'].forEach(function (k) { ksDgShow(k); max = Math.max(max, box.offsetHeight); });
   box.style.minHeight = max + 'px';
-  ksDgShow('std');
+  ksDgShow('en');
 }
-window.addEventListener('resize', function () { if (ksDgData) { const on = document.querySelector('#screen-kosame-dg .ks-flag.is-on'); ksDgFit(); if (on) ksDgShow(on.getAttribute('data-k')); } });
+window.addEventListener('resize', function () { if (ksDgData) { const on = document.querySelector('#screen-kosame-dg .sp-flag.is-on'); ksDgFit(); if (on) ksDgShow(on.getAttribute('data-k')); } });
 
 function ksDayName(g) {                          // { zh, hv } of the day pillar, from hanviet.txt
   const zh = g && g.day; if (!zh) return null;
   return { zh: zh, hv: (ksDict[zh] && ksDict[zh].hv) || '' };
 }
+let ksDgFlags = null;
 function ksDgShow(kind) {                       // the comment sits in the box on the screen; the 3 flags switch its language
   const box = document.getElementById('ks-dg-text');
-  document.querySelectorAll('#screen-kosame-dg .ks-flag').forEach(function (f) { f.classList.toggle('is-on', f.getAttribute('data-k') === kind); });
+  if (ksDgFlags) ksDgFlags.set(kind);
   box.innerHTML = '';
   if (!ksDgData) return;
   const d = ksDgData;
   function add(txt, cls) { const t = document.createElement('div'); if (cls) t.className = cls; t.textContent = txt || 'Not available.'; box.appendChild(t); }
   // Chinese = the Chinese text role (sp-py: New Tegomin, red); Han Viet = sp-hv (New Tegomin, purple)  (spgo-core.css text roles)
-  if (kind === 'chn') { add(d.chinese, 'sp-py'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet, 'sp-hv'); }
-  else if (kind === 'vnm') add(d.vietnamese, 'sp-hv');   // Vietnamese = the Han Viet role (New Tegomin, purple)
+  if (kind === 'zh') { add(d.chinese, 'sp-py'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet, 'sp-hv'); }
+  else if (kind === 'vn') add(d.vietnamese, 'sp-hv');   // Vietnamese = the Han Viet role (New Tegomin, purple)
   else add(d.standard);
   if (window.SPGo && SPGo.markJiazi) SPGo.markJiazi(box, ksDict, ksDayName(d.ganzhi || (ksCurrent && ksCurrent.ganzhi)));   // every 60-Jiazi name gets its character border
 }
@@ -1337,6 +1322,7 @@ function ksStart() {
   ksLoadDict();
   ksLoadColors();
   ksInitPicker();
+  ksDgFlags = SPGo.langFlags(ksDgShow); const dl = document.getElementById('ks-dg-lang'); dl.insertBefore(ksDgFlags, dl.firstChild);   // the 3 flags (shared) on top of the comment box
   SPGo.footer();
   checkOAuthReturn();
   gasJsonp('action=ping&stat=visits_kosame', function() {}, function() {});   // counts the visit (the footer only reads the number)
