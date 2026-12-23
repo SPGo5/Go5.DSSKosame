@@ -19,6 +19,6 @@
 scale | 0.7
 #
 # page-key | title | image link | sub-title
-screen-kosame-lookup | — |  | —
-screen-kosame-result | — |  | —
-screen-kosame-dg | — |  | —
+screen-kosame-lookup | DSS | https://i.postimg.cc/NfZnpx20/Ajisai-Single-4.png  | Pick a date
+screen-kosame-result | DSS | https://i.postimg.cc/NfZnpx20/Ajisai-Single-4.png  | Key Auxiliary Stars
+screen-kosame-dg | DG | https://i.postimg.cc/Y9gL6qFW/DS-iii-Ajisai-1.png | His Comments
