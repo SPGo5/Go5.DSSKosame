@@ -386,7 +386,6 @@ button:active, [onclick]:active {
   <div class="section-divider"></div>
   <div id="ks-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>   <!-- shared date picker: SPGo.datePicker -->
 
-  <button class="sp-btn sp-btn--main ks-btn" id="ks-btn" onclick="ksLookup()">Look Up 🔍</button>
   </div>
 
   <div class="sp-footer" data-stat="visits_kosame" data-count="read"></div>
@@ -425,16 +424,20 @@ button:active, [onclick]:active {
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn sp-btn--main ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled>🕖 Hours</button>
+          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-hours-btn" type="button" onclick="ksOpenHours()" disabled><img class="sp-app-logo" data-link="logo-jikan" data-alt-emoji="🕖" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Hours</span><span class="sp-app-name">Jikan</span></span></button>
           <div class="ks-lock-note warning-text" id="ks-hours-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
         <div class="sp-block">
-          <button class="sp-btn sp-btn--main ks-btn" id="ks-tj-btn" type="button" onclick="ksOpenTenjiku()" disabled>☵ DSS Tenjiku</button>
+          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-momo-btn" type="button" onclick="ksOpenMomo()"><img class="sp-app-logo" data-link="logo-momo" data-alt-emoji="🍑" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Flying Stars</span><span class="sp-app-name">Momo</span></span></button>
+        </div>
+        <div class="section-divider"></div>
+        <div class="sp-block">
+          <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-tj-btn" type="button" onclick="ksOpenTenjiku()" disabled><img class="sp-app-logo" data-link="logo-tenjiku" data-alt-emoji="☵" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Yijing</span><span class="sp-app-name">Tenjiku</span></span></button>
           <div class="ks-lock-note warning-text" id="ks-tj-lock">🔒 For current DST users only</div>
         </div>
         <div class="section-divider"></div>
-        <button class="sp-btn sp-btn--main ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()">💇‍♀️💇🏻‍♂️ Kami Haircut Advice</button>
+        <button class="sp-btn sp-btn--main sp-app ks-btn" id="ks-kami-btn" type="button" onclick="ksOpenKami()"><img class="sp-app-logo" data-link="logo-kami" data-alt-emoji="💇" alt=""><span class="sp-app-txt"><span class="sp-app-fn">Haircut Advice</span><span class="sp-app-name">Kami</span></span></button>
       </div>
     </div>
   </div>
@@ -728,6 +731,8 @@ function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good 
 
 function kosameEnter() { ksFsEnter(); goTo('screen-kosame-lookup'); }
 // Kami (haircut advice) is its own app: this is a redirect that behaves like part of Kosame (Kami shows a back button that returns here)
+// Momo (Flying Stars) is its own app: opens like Kami
+function ksOpenMomo() { location.href = '../Go5.FengshuiMOMO/index.html?from=kosame'; }
 function ksOpenKami() { location.href = '../Go5.DSSKami/index.html?from=kosame'; }
 
 // ── Full screen (needs a tap; Android Chrome / Brave allow it, iPhone Safari does not) ──
@@ -789,7 +794,8 @@ function ksInitPicker() {
     // years that have a tab in the spreadsheet are enabled; the list is remembered and only re-read when ⟳ is pressed
     years: SPGo.yearsOpt(),
     selected: function () { return ksCurrent; },
-    onPick: function (y, m, d) { ksFetch(y, m, d); }
+    onPick: function (y, m, d) { ksFetch(y, m, d); },
+    onLookup: function (y, m, d) { ksFetch(y, m, d); }
   });
   ksUpdateQuickLabels();
 }
@@ -816,7 +822,7 @@ function ksBusyHide() { document.getElementById('ks-busy').classList.remove('sho
 
 function ksSetBusy(b) {
   ksBusy = b;
-  document.getElementById('ks-btn').disabled = b;
+  if (ksPicker) ksPicker.busy(b);
   document.querySelectorAll('.ks-arrow').forEach(function (a) { a.disabled = b; });
   if (b) ksBusyShow('Searching'); else ksBusyHide();
 }
