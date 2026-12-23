@@ -182,10 +182,10 @@ button:active, [onclick]:active {
 .ks-star:has(+ .ks-sep) { border-bottom: none; }   /* the group divider is the ONLY line there (never two lines) */
 .ks-star-gloss { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; line-height: 1.25; font-weight: 400; }   /* Han Viet + English look: .han-gloss-hv / -en in spgo-core.css */
 .ks-none { font-family: 'Crimson Pro', serif; font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; padding: 10px 0; }
-.ks-warn { font-family: 'Crimson Pro', serif; font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; padding: 4px 0 10px; list-style: none; }
+.ks-warn { padding: 4px 0 10px; list-style: none; }   /* looks: the shared .warning-text (red) */
 .ks-sep { list-style: none; height: 0; border-top: 1px solid rgba(255,255,255,0.25); margin: 10px 4px; }                 /* inner divider: personal stars | the rest */
-.ks-star-warn { margin-top: 3px; font-size: 12.5px; color: #ff9a9a; font-family: 'Inter', sans-serif; }               /* a star that is NOT in the star sheet: fix the sheet */
-.ks-sheet-err { list-style: none; text-align: center; font-size: 13px; color: #ff9a9a; padding: 6px 0; font-family: 'Inter', sans-serif; }
+.ks-star-warn { margin-top: 3px; text-align: left; }               /* a star that is NOT in the star sheet: fix the sheet */
+.ks-sheet-err { list-style: none; padding: 6px 0; }
 
 /* ── Date info block (shown on the result screen and the DG screen) ── */
 .ks-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -1027,7 +1027,7 @@ function ksAddStar(item) {
       li.appendChild(gl);
     }
   } else if (ksSheetOK) {
-    const w = document.createElement('div'); w.className = 'ks-star-warn'; w.textContent = '\u26A0 Not found in the star sheet \u2014 please add it'; li.appendChild(w);
+    const w = document.createElement('div'); w.className = 'ks-star-warn warning-text'; w.textContent = '\u26A0 Not found in the star sheet \u2014 please add it'; li.appendChild(w);
   }
   ul.appendChild(li);
 }
@@ -1127,7 +1127,7 @@ function ksPrepareFinal() {
   const ul = document.getElementById('ks-star-list');
   ul.innerHTML = '';
   const n = ksStarsPending.length;
-  if (!ksSheetOK) { const e = document.createElement('li'); e.className = 'ks-sheet-err'; e.textContent = '\u26A0 The star sheet could not be read, so star names are not shown. Please tell the admin.'; ul.appendChild(e); }
+  if (!ksSheetOK) { const e = document.createElement('li'); e.className = 'ks-sheet-err warning-text'; e.textContent = '\u26A0 The star sheet could not be read, so star names are not shown. Please tell the admin.'; ul.appendChild(e); }
   const np = ksStarsPending.filter(function (s) { return s.personal; }).length;
   ksStarsPending.forEach(function (s, i) { if (np && i === np) { const sp = document.createElement('li'); sp.className = 'ks-sep'; ul.appendChild(sp); } ksAddStar(s); });
   if (np && np === n) { const sp = document.createElement('li'); sp.className = 'ks-sep'; ul.appendChild(sp); }
@@ -1138,7 +1138,7 @@ function ksPrepareFinal() {
     ul.appendChild(li);
   }
   if (!danger) {                                                                        // the secondary-stars warning lives in the list box, on its own line
-    const w = document.createElement('li'); w.className = 'ks-warn'; w.textContent = '\u26A0\uFE0F Check DSS before using. There are secondary vicious stars as well.'; ul.appendChild(w);
+    const w = document.createElement('li'); w.className = 'ks-warn warning-text'; const wi = document.createElement('span'); wi.className = 'ks-warn-ico'; wi.textContent = '\u26A0\uFE0F'; w.appendChild(wi); w.appendChild(document.createTextNode(' Check DSS before using. There are secondary vicious stars as well.')); ul.appendChild(w);
   }
   document.getElementById('ks-res-count').textContent = n ? 'Why?' : '';
   const t1 = (currentTier === 1);                                           // DG's comment + Hours: Tier 1 only
