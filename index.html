@@ -733,7 +733,7 @@ function ksFsToggle() {
     if (p && p.catch) p.catch(function () {});
   } catch (x) {}
 }
-function ksFsEnter() { if (ksFsOK() && !ksFsOn()) ksFsToggle(); }
+function ksFsEnter() { SPGo.fsAuto(); }   // automatic full screen: phones only (shared rule)
 function ksFsIcon() {
   const b = document.getElementById('ks-fs');
   if (!b) return;
