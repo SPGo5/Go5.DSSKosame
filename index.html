@@ -261,7 +261,8 @@ button:active, [onclick]:active {
 .ks-flag img { width: 26px; height: 20px; object-fit: contain; display: block; }
 .ks-flag:not(.is-on) { opacity: .45; animation: none; filter: none; }
 .ks-dg-note .ks-dg-sub { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 14px 0 6px; }
-.ks-dg-note .han { font-family: var(--font-han); font-size: 21px; line-height: 1.6; }
+.ks-dg-note .sp-py { font-size: 21px; line-height: 1.6; }
+.ks-dg-note .sp-hv { line-height: 1.6; }
 .ks-dg-note { width: 100%; text-align: left; white-space: pre-wrap; font-family: 'Crimson Pro', serif; font-size: 19px; line-height: 1.55; color: #f5f0e8; }   /* printed version of the standard comment */
 
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
@@ -1260,8 +1261,10 @@ function ksDgShow(kind) {                       // the comment sits in the box o
   if (!ksDgData) return;
   const d = ksDgData;
   function add(txt, cls) { const t = document.createElement('div'); if (cls) t.className = cls; t.textContent = txt || 'Not available.'; box.appendChild(t); }
-  if (kind === 'chn') { add(d.chinese, 'han'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet); }
+  // Chinese = the Chinese text role (sp-py: New Tegomin, red); Han Viet = sp-hv (New Tegomin, purple)  (spgo-core.css text roles)
+  if (kind === 'chn') { add(d.chinese, 'sp-py'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet, 'sp-hv'); }
   else add(kind === 'vnm' ? d.vietnamese : d.standard);
+  if (window.SPGo && SPGo.markJiazi) SPGo.markJiazi(box);   // every 60-Jiazi name gets its character border
 }
 function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'; }
 
