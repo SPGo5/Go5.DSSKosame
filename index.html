@@ -37,7 +37,7 @@
   - Result screen: each item flies out (Kaiti font, white glow, 1s each), then a dog + the list appear.
     Dog = "chill" if any of columns E-I has a result, else "work" (links in dogs.txt). Box uses shared .result-box.
   - Text colours are decided by the TEXT (not the sheet column): /Go5.SHARED/textcolors.txt (term | colour). Rule-coloured text gets a faint white glow.
-  - Dangerous day (backend "danger" flag: 12DO = 閉, or a value in star columns K-O) shows the chill dog; otherwise the work dog.
+  - Dangerous day (backend "danger" flag: 12DO = 閉, or a value in star columns K-O, or a personal breaker (p) 大耗) shows the chill dog; otherwise the work dog.
   - DG's comment button (under the list): Tier 1 opens screen-kosame-dg (backend action=dg, Tier 1 only); everyone else sees the sorry dog.
   - Kami Haircut Advice button (result screen, under Hours): redirect to ../Go5.DSSKami/index.html?from=kosame; Kami's back button returns with ?resume=1.
   - HEADER = <div class="sp-header"> (texts/logo in app-header.txt of this repo; look in Go5.SHARED/header.txt); logo = home on inner screens.
@@ -262,7 +262,14 @@ button:active, [onclick]:active {
 .ks-flag:not(.is-on) { opacity: .45; animation: none; filter: none; }
 .ks-dg-note .ks-dg-sub { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 14px 0 6px; }
 .ks-dg-note .sp-py { font-size: 21px; line-height: 1.6; }
-.ks-dg-note .sp-hv { line-height: 1.6; }
+/* Red (Chinese) / purple (Han Viet, Vietnamese) are ANCHORS: kept as they are on a light screen; on a dark screen the same hue, lighter, so it reads (rule: --on-dark-mix in spgo-core.css) */
+.ks-dg-note .sp-hv { font-size: 17px; line-height: 1.6; }
+@media (prefers-color-scheme: dark) {
+  @supports (color: color-mix(in oklch, red, white)) {
+    .ks-dg-note .sp-py { color: color-mix(in oklch, var(--color-pinyin), white var(--on-dark-mix)) !important; }
+    .ks-dg-note .sp-hv { color: color-mix(in oklch, var(--color-hv), white var(--on-dark-mix)) !important; }
+  }
+}
 .ks-dg-note { width: 100%; text-align: left; white-space: pre-wrap; font-family: var(--info-font, 'Inter', sans-serif), var(--font-han), sans-serif; font-size: 16px; line-height: 1.6; color: #f5f0e8; }   /* printed version of the standard comment */
 
 /* ── Pop-ups: DG text (light box), calendar, sorry dog ── */
@@ -933,7 +940,11 @@ function ksBuildInfo(box, data) {
   bar.appendChild(arrow(KS_ARROW_RIGHT, 'Next day', 1));
   box.appendChild(bar);
   const g = data.ganzhi || {};
-  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, gloss: ksGlossEl }));   // order, looks and 12DO come from the shared SPGo.pillars
+  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, gloss: ksGlossEl }));
+  if (box.id === 'ks-dg-info') {                  // DG page: the day gets the same character border as in the comment, in the day colour
+    const dh = box.querySelector('.sp-pillars-row .sp-pillar .han');
+    if (dh && dh.textContent) { const sp = document.createElement('span'); sp.className = 'sp-jiazi is-day'; sp.textContent = dh.textContent; dh.textContent = ''; dh.appendChild(sp); }
+  }   // order, looks and 12DO come from the shared SPGo.pillars
 }
 
 // Dog images: links come from dogs.txt (chill=..., work=...); built-in links are the fallback
@@ -1171,7 +1182,7 @@ function ksShowResultGo(data, personal) {
   ksStarsPending = personal.map(function (t) { return { text: t, col: '', personal: true }; }).concat(data.stars.map(function (x) { return (typeof x === 'string') ? { text: x, col: '' } : x; }));
 
   ksBuildInfo(document.getElementById('ks-info-main'), data);
-  ksDanger = !!data.danger;
+  ksDanger = !!data.danger || personal.length > 0;   // a personal breaker (p) 大耗 is as vicious as any danger star: the chill dog, even when it is the only item
 
   document.getElementById('ks-final').style.display = 'none';
   document.getElementById('ks-final').style.visibility = 'hidden';
@@ -1254,6 +1265,10 @@ function ksDgFit() {
 }
 window.addEventListener('resize', function () { if (ksDgData) { const on = document.querySelector('#screen-kosame-dg .ks-flag.is-on'); ksDgFit(); if (on) ksDgShow(on.getAttribute('data-k')); } });
 
+function ksDayName(g) {                          // { zh, hv } of the day pillar, from hanviet.txt
+  const zh = g && g.day; if (!zh) return null;
+  return { zh: zh, hv: (ksDict[zh] && ksDict[zh].hv) || '' };
+}
 function ksDgShow(kind) {                       // the comment sits in the box on the screen; the 3 flags switch its language
   const box = document.getElementById('ks-dg-text');
   document.querySelectorAll('#screen-kosame-dg .ks-flag').forEach(function (f) { f.classList.toggle('is-on', f.getAttribute('data-k') === kind); });
@@ -1263,8 +1278,9 @@ function ksDgShow(kind) {                       // the comment sits in the box o
   function add(txt, cls) { const t = document.createElement('div'); if (cls) t.className = cls; t.textContent = txt || 'Not available.'; box.appendChild(t); }
   // Chinese = the Chinese text role (sp-py: New Tegomin, red); Han Viet = sp-hv (New Tegomin, purple)  (spgo-core.css text roles)
   if (kind === 'chn') { add(d.chinese, 'sp-py'); add('Hán-Việt', 'ks-dg-sub'); add(d.hanViet, 'sp-hv'); }
-  else add(kind === 'vnm' ? d.vietnamese : d.standard);
-  if (window.SPGo && SPGo.markJiazi) SPGo.markJiazi(box);   // every 60-Jiazi name gets its character border
+  else if (kind === 'vnm') add(d.vietnamese, 'sp-hv');   // Vietnamese = the Han Viet role (New Tegomin, purple)
+  else add(d.standard);
+  if (window.SPGo && SPGo.markJiazi) SPGo.markJiazi(box, ksDict, ksDayName(d.ganzhi || (ksCurrent && ksCurrent.ganzhi)));   // every 60-Jiazi name gets its character border
 }
 function ksClosePop() { document.getElementById('ks-pop').style.display = 'none'; }
 
